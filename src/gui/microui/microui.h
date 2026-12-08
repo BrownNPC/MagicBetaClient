@@ -28,6 +28,7 @@
 #define mu_min(a, b)            ((a) < (b) ? (a) : (b))
 #define mu_max(a, b)            ((a) > (b) ? (a) : (b))
 #define mu_clamp(x, a, b)       mu_min(b, mu_max(a, x))
+#define mu_stack_type(name, T, n)  typedef struct { int idx; T items[n]; } name
 
 enum {
   MU_CLIP_PART = 1,
@@ -169,6 +170,14 @@ typedef struct {
   mu_Color colors[MU_COLOR_MAX];
 } mu_Style;
 
+
+mu_stack_type(mu_CommandStack,   char,          MU_COMMANDLIST_SIZE);
+mu_stack_type(mu_RootStack,      mu_Container*, MU_ROOTLIST_SIZE);
+mu_stack_type(mu_ContainerStack, mu_Container*, MU_CONTAINERSTACK_SIZE);
+mu_stack_type(mu_ClipStack,      mu_Rect,       MU_CLIPSTACK_SIZE);
+mu_stack_type(mu_IdStack,        mu_Id,         MU_IDSTACK_SIZE);
+mu_stack_type(mu_LayoutStack,    mu_Layout,     MU_LAYOUTSTACK_SIZE);
+
 struct mu_Context {
   /* callbacks */
   int (*text_width)(mu_Font font, const char *str, int len);
@@ -190,12 +199,12 @@ struct mu_Context {
   char number_edit_buf[MU_MAX_FMT];
   mu_Id number_edit;
   /* stacks */
-  mu_stack(char, MU_COMMANDLIST_SIZE) command_list;
-  mu_stack(mu_Container*, MU_ROOTLIST_SIZE) root_list;
-  mu_stack(mu_Container*, MU_CONTAINERSTACK_SIZE) container_stack;
-  mu_stack(mu_Rect, MU_CLIPSTACK_SIZE) clip_stack;
-  mu_stack(mu_Id, MU_IDSTACK_SIZE) id_stack;
-  mu_stack(mu_Layout, MU_LAYOUTSTACK_SIZE) layout_stack;
+  mu_CommandStack   command_list;
+  mu_RootStack      root_list;
+  mu_ContainerStack container_stack;
+  mu_ClipStack      clip_stack;
+  mu_IdStack        id_stack;
+  mu_LayoutStack    layout_stack;
   /* retained state pools */
   mu_PoolItem container_pool[MU_CONTAINERPOOL_SIZE];
   mu_Container containers[MU_CONTAINERPOOL_SIZE];
