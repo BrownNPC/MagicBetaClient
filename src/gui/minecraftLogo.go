@@ -4,7 +4,7 @@ import (
 	"mbc/gfx"
 	"mbc/gfx/assets"
 	"solod.dev/so/math"
-	"time"
+	"solod.dev/so/time"
 )
 
 // size of Minecraft Logo

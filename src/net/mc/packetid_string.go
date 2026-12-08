@@ -72,6 +72,5 @@ func PacketIDString(p PacketID) string {
 			return s
 		}
 	}
-	buf := fmt.BufferFrom(__PacketIDStringbuf[:])
-	return fmt.Sprintf(buf, "PacketID(0x%X)", p)
+	return fmt.Sprintf(__PacketIDStringbuf[:], "PacketID(0x%X)", p)
 }

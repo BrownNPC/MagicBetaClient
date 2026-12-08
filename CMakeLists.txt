@@ -12,6 +12,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(USE_VENDORED_SDL3 "Use vendored SDL3" ON)
 option(USE_VENDORED_MIXER "Use vendored SDL_Mixer" ON)
 option(SANITIZE "Use ASAN, UBSAN, LEAKSAN" OFF)
+option(ENABLE_LTO "Link-time optimization (slow link)" OFF)
 
 
 # disable formats we don't use to make the build faster and smaller. Also some of these don't work on all platforms so you'll need to do some experimentation.
@@ -46,26 +47,18 @@ endif()
 
 target_include_directories(${PROJECT_NAME} PUBLIC ./transpiled src/ vendored/)
 
-if (CMAKE_BUILD_TYPE STREQUAL "Debug" OR SANITIZE)
-   target_compile_options(${PROJECT_NAME} PRIVATE
-        -fsanitize=address,undefined
-    )
-
-    target_link_options(${PROJECT_NAME} PRIVATE
-        -fsanitize=address,undefined
-    )
-endif()
-if (CMAKE_BUILD_TYPE STREQUAL "Release")
-   include(CheckIPOSupported)
-    check_ipo_supported(RESULT lto_supported)
-    
-    if(lto_supported AND NOT PSP)
-        set_property(TARGET ${PROJECT_NAME} PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
-    else()
-        message(WARNING "LTO is enabled but not supported by your current compiler/toolchain.")
-    endif()
+if (SANITIZE)
+   target_compile_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
+   target_link_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
 endif()
 
+if (CMAKE_BUILD_TYPE STREQUAL "Release" AND ENABLE_LTO AND NOT PSP)
+  include(CheckIPOSupported)
+  check_ipo_supported(RESULT lto_supported)
+  if(lto_supported)
+    set_property(TARGET ${PROJECT_NAME} PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
+  endif()
+endif()
 
 #pretend to be OpenBSD for PSP
 if (PSP)

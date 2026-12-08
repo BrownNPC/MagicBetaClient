@@ -97,8 +97,9 @@ func (state *ScreenInGameState) ScreenDisconnected(s *State, screen gfx.Rectangl
 	if state.Error == nil {
 		runes = []rune("Disconnected")
 	} else if state.Error == NoDecoderForPacketErr {
+		buf := make([]byte, 100)
 		runes = []rune(
-			fmt.Sprintf(fmt.NewBuffer(100), "Cannot decode %s", mc.PacketIDString(state.PacketID)),
+			fmt.Sprintf(buf, "Cannot decode %s", mc.PacketIDString(state.PacketID)),
 		)
 	} else if state.Error != nil {
 		runes = []rune(state.Error.Error())

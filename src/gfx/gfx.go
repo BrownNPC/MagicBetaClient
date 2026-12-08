@@ -966,7 +966,7 @@ func (m *Mesh) Upload(dynamic bool) {
 	if version == RL_OPENGL_11 || version == RL_OPENGL_SOFTWARE {
 		return
 	}
-	m.vboID = [5]int{} // reset
+	clear(m.vboID[:]) // reset
 
 	// enable VAO
 	m.vaoID = rlLoadVertexArray()
