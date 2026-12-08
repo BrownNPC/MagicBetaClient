@@ -3,6 +3,7 @@ package SDL
 import (
 	"mbc/game"
 	"mbc/gfx"
+	mu "mbc/gui/microui"
 	"mbc/mix"
 	"mbc/sdl"
 
@@ -41,6 +42,7 @@ func AppInit(appState *any, argc c.Int, argv **c.Char) sdl.AppResult {
 		sdl.Log("SDL init failed %s", sdl.GetError().Error())
 		return sdl.APP_FAILURE
 	}
+	mu.Init()
 	window := sdl.CreateWindow("MagicBetaClient", 480, 272,
 		sdl.WINDOW_OPENGL|
 			sdl.WINDOW_RESIZABLE|
