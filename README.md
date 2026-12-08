@@ -37,6 +37,9 @@ You will need `libcurl` findable by CMake. Just look up "how to install libcurl 
 
 The output binary will be at `_build-native-vendored/MagicBetaClient`
 
+
+If the SDL build fails, please see its printed error message and install the required packages on your distribution.
+
 # Dependencies
 
 - SDL3 (vendored)
