@@ -3,46 +3,45 @@
 package mu
 
 import "solod.dev/so/c"
-
 var _ c.Char
 
 //so:extern mu_Context
 type Context struct {
-	TextWidth      func(any, *c.ConstChar, c.Int) c.Int `c:"text_width"`
-	TextHeight     func(any) c.Int                      `c:"text_height"`
-	DrawFrame      func(*Context, Rect, c.Int)          `c:"draw_frame"`
-	_Style         Style                                `c:"_style"`
-	Style          *Style                               `c:"style"`
-	Hover          c.UInt                               `c:"hover"`
-	Focus          c.UInt                               `c:"focus"`
-	LastId         c.UInt                               `c:"last_id"`
-	LastRect       Rect                                 `c:"last_rect"`
-	LastZindex     c.Int                                `c:"last_zindex"`
-	UpdatedFocus   c.Int                                `c:"updated_focus"`
-	Frame          c.Int                                `c:"frame"`
-	HoverRoot      *Container                           `c:"hover_root"`
-	NextHoverRoot  *Container                           `c:"next_hover_root"`
-	ScrollTarget   *Container                           `c:"scroll_target"`
-	NumberEditBuf  [127]c.Char                          `c:"number_edit_buf"`
-	NumberEdit     c.UInt                               `c:"number_edit"`
-	CommandList    CommandStack                         `c:"command_list"`
-	RootList       RootStack                            `c:"root_list"`
-	ContainerStack ContainerStack                       `c:"container_stack"`
-	ClipStack      ClipStack                            `c:"clip_stack"`
-	IdStack        IdStack                              `c:"id_stack"`
-	LayoutStack    LayoutStack                          `c:"layout_stack"`
-	ContainerPool  [48]PoolItem                         `c:"container_pool"`
-	Containers     [48]Container                        `c:"containers"`
-	TreenodePool   [48]PoolItem                         `c:"treenode_pool"`
-	MousePos       Vec2                                 `c:"mouse_pos"`
-	LastMousePos   Vec2                                 `c:"last_mouse_pos"`
-	MouseDelta     Vec2                                 `c:"mouse_delta"`
-	ScrollDelta    Vec2                                 `c:"scroll_delta"`
-	MouseDown      c.Int                                `c:"mouse_down"`
-	MousePressed   c.Int                                `c:"mouse_pressed"`
-	KeyDown        c.Int                                `c:"key_down"`
-	KeyPressed     c.Int                                `c:"key_pressed"`
-	InputText      [32]c.Char                           `c:"input_text"`
+	TextWidth func(any, *c.ConstChar, c.Int) c.Int `c:"text_width"`
+	TextHeight func(any) c.Int `c:"text_height"`
+	DrawFrame func(*Context, Rect, c.Int) `c:"draw_frame"`
+	_Style Style `c:"_style"`
+	Style *Style `c:"style"`
+	Hover c.UInt `c:"hover"`
+	Focus c.UInt `c:"focus"`
+	LastId c.UInt `c:"last_id"`
+	LastRect Rect `c:"last_rect"`
+	LastZindex c.Int `c:"last_zindex"`
+	UpdatedFocus c.Int `c:"updated_focus"`
+	Frame c.Int `c:"frame"`
+	HoverRoot *Container `c:"hover_root"`
+	NextHoverRoot *Container `c:"next_hover_root"`
+	ScrollTarget *Container `c:"scroll_target"`
+	NumberEditBuf [127]c.Char `c:"number_edit_buf"`
+	NumberEdit c.UInt `c:"number_edit"`
+	CommandList CommandStack `c:"command_list"`
+	RootList RootStack `c:"root_list"`
+	ContainerStack ContainerStack `c:"container_stack"`
+	ClipStack ClipStack `c:"clip_stack"`
+	IdStack IdStack `c:"id_stack"`
+	LayoutStack LayoutStack `c:"layout_stack"`
+	ContainerPool [48]PoolItem `c:"container_pool"`
+	Containers [48]Container `c:"containers"`
+	TreenodePool [48]PoolItem `c:"treenode_pool"`
+	MousePos Vec2 `c:"mouse_pos"`
+	LastMousePos Vec2 `c:"last_mouse_pos"`
+	MouseDelta Vec2 `c:"mouse_delta"`
+	ScrollDelta Vec2 `c:"scroll_delta"`
+	MouseDown c.Int `c:"mouse_down"`
+	MousePressed c.Int `c:"mouse_pressed"`
+	KeyDown c.Int `c:"key_down"`
+	KeyPressed c.Int `c:"key_pressed"`
+	InputText [32]c.Char `c:"input_text"`
 }
 
 //so:extern mu_Rect
@@ -55,15 +54,15 @@ type Rect struct {
 
 //so:extern mu_Style
 type Style struct {
-	Font          any       `c:"font"`
-	Size          Vec2      `c:"size"`
-	Padding       c.Int     `c:"padding"`
-	Spacing       c.Int     `c:"spacing"`
-	Indent        c.Int     `c:"indent"`
-	TitleHeight   c.Int     `c:"title_height"`
-	ScrollbarSize c.Int     `c:"scrollbar_size"`
-	ThumbSize     c.Int     `c:"thumb_size"`
-	Colors        [14]Color `c:"colors"`
+	Font any `c:"font"`
+	Size Vec2 `c:"size"`
+	Padding c.Int `c:"padding"`
+	Spacing c.Int `c:"spacing"`
+	Indent c.Int `c:"indent"`
+	TitleHeight c.Int `c:"title_height"`
+	ScrollbarSize c.Int `c:"scrollbar_size"`
+	ThumbSize c.Int `c:"thumb_size"`
+	Colors [14]Color `c:"colors"`
 }
 
 //so:extern mu_Vec2
@@ -82,25 +81,26 @@ type Color struct {
 
 //so:extern mu_Container
 type Container struct {
-	Head        *Command `c:"head"`
-	Tail        *Command `c:"tail"`
-	Rect        Rect     `c:"rect"`
-	Body        Rect     `c:"body"`
-	ContentSize Vec2     `c:"content_size"`
-	Scroll      Vec2     `c:"scroll"`
-	Zindex      c.Int    `c:"zindex"`
-	Open        c.Int    `c:"open"`
+	Head *Command `c:"head"`
+	Tail *Command `c:"tail"`
+	Rect Rect `c:"rect"`
+	Body Rect `c:"body"`
+	ContentSize Vec2 `c:"content_size"`
+	Scroll Vec2 `c:"scroll"`
+	Zindex c.Int `c:"zindex"`
+	Open c.Int `c:"open"`
 }
 
 //so:extern mu_Command
 type Command struct {
-	Type c.Int       `c:"type"`
+	Type c.Int `c:"type"`
 	Base BaseCommand `c:"base"`
 	Jump JumpCommand `c:"jump"`
 	Clip ClipCommand `c:"clip"`
 	Rect RectCommand `c:"rect"`
 	Text TextCommand `c:"text"`
 	Icon IconCommand `c:"icon"`
+	Image ImageCommand `c:"image"`
 }
 
 //so:extern mu_BaseCommand
@@ -112,96 +112,101 @@ type BaseCommand struct {
 //so:extern mu_JumpCommand
 type JumpCommand struct {
 	Base BaseCommand `c:"base"`
-	Dst  any         `c:"dst"`
+	Dst any `c:"dst"`
 }
 
 //so:extern mu_ClipCommand
 type ClipCommand struct {
 	Base BaseCommand `c:"base"`
-	Rect Rect        `c:"rect"`
+	Rect Rect `c:"rect"`
 }
 
 //so:extern mu_RectCommand
 type RectCommand struct {
-	Base  BaseCommand `c:"base"`
-	Rect  Rect        `c:"rect"`
-	Color Color       `c:"color"`
+	Base BaseCommand `c:"base"`
+	Rect Rect `c:"rect"`
+	Color Color `c:"color"`
 }
 
 //so:extern mu_TextCommand
 type TextCommand struct {
-	Base  BaseCommand `c:"base"`
-	Font  any         `c:"font"`
-	Pos   Vec2        `c:"pos"`
-	Color Color       `c:"color"`
-	str   [1]c.Char   `c:"str"`
+	Base BaseCommand `c:"base"`
+	Font any `c:"font"`
+	Pos Vec2 `c:"pos"`
+	Color Color `c:"color"`
+	Str [1]c.Char `c:"str"`
 }
-
-func (t *TextCommand) Str() string { return c.String(&t.str[0]) }
 
 //so:extern mu_IconCommand
 type IconCommand struct {
-	Base  BaseCommand `c:"base"`
-	Rect  Rect        `c:"rect"`
-	Id    c.Int       `c:"id"`
-	Color Color       `c:"color"`
+	Base BaseCommand `c:"base"`
+	Rect Rect `c:"rect"`
+	Id c.Int `c:"id"`
+	Color Color `c:"color"`
+}
+
+//so:extern mu_ImageCommand
+type ImageCommand struct {
+	Base BaseCommand `c:"base"`
+	Rect Rect `c:"rect"`
+	Id c.Int `c:"id"`
 }
 
 //so:extern mu_CommandStack
 type CommandStack struct {
-	Idx   c.Int          `c:"idx"`
+	Idx c.Int `c:"idx"`
 	Items [262144]c.Char `c:"items"`
 }
 
 //so:extern mu_RootStack
 type RootStack struct {
-	Idx   c.Int          `c:"idx"`
+	Idx c.Int `c:"idx"`
 	Items [32]*Container `c:"items"`
 }
 
 //so:extern mu_ContainerStack
 type ContainerStack struct {
-	Idx   c.Int          `c:"idx"`
+	Idx c.Int `c:"idx"`
 	Items [32]*Container `c:"items"`
 }
 
 //so:extern mu_ClipStack
 type ClipStack struct {
-	Idx   c.Int    `c:"idx"`
+	Idx c.Int `c:"idx"`
 	Items [32]Rect `c:"items"`
 }
 
 //so:extern mu_IdStack
 type IdStack struct {
-	Idx   c.Int      `c:"idx"`
+	Idx c.Int `c:"idx"`
 	Items [32]c.UInt `c:"items"`
 }
 
 //so:extern mu_LayoutStack
 type LayoutStack struct {
-	Idx   c.Int      `c:"idx"`
+	Idx c.Int `c:"idx"`
 	Items [16]Layout `c:"items"`
 }
 
 //so:extern mu_Layout
 type Layout struct {
-	Body      Rect      `c:"body"`
-	Next      Rect      `c:"next"`
-	Position  Vec2      `c:"position"`
-	Size      Vec2      `c:"size"`
-	Max       Vec2      `c:"max"`
-	Widths    [16]c.Int `c:"widths"`
-	Items     c.Int     `c:"items"`
-	ItemIndex c.Int     `c:"item_index"`
-	NextRow   c.Int     `c:"next_row"`
-	NextType  c.Int     `c:"next_type"`
-	Indent    c.Int     `c:"indent"`
+	Body Rect `c:"body"`
+	Next Rect `c:"next"`
+	Position Vec2 `c:"position"`
+	Size Vec2 `c:"size"`
+	Max Vec2 `c:"max"`
+	Widths [16]c.Int `c:"widths"`
+	Items c.Int `c:"items"`
+	ItemIndex c.Int `c:"item_index"`
+	NextRow c.Int `c:"next_row"`
+	NextType c.Int `c:"next_type"`
+	Indent c.Int `c:"indent"`
 }
 
 //so:extern mu_PoolItem
 type PoolItem struct {
-	Id         c.UInt `c:"id"`
-	LastUpdate c.Int  `c:"last_update"`
+	Id c.UInt `c:"id"`
+	LastUpdate c.Int `c:"last_update"`
 }
 
 //so:extern MU_CLIP_PART
@@ -350,6 +355,9 @@ func DrawText(ctx *Context, font any, str string, len c.Int, pos Vec2, color Col
 
 //so:extern mu_draw_icon
 func DrawIcon(ctx *Context, id c.Int, rect Rect, color Color)
+
+//so:extern mu_draw_image
+func DrawImage(ctx *Context, rect Rect, imageId c.Int)
 
 //so:extern mu_layout_row
 func LayoutRow(ctx *Context, items c.Int, widths *c.Int, height c.Int)

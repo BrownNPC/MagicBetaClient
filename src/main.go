@@ -54,7 +54,6 @@ func AppInit(appState *any, argc c.Int, argv **c.Char) sdl.AppResult {
 		return sdl.APP_FAILURE
 	}
 	gfx.Init(window)
-	gui.Init()
 	mix.Init()
 	state.game.TargetFPS = 60
 	state.game.Init()

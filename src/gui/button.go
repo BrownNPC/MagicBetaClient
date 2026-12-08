@@ -3,10 +3,43 @@ package gui
 import (
 	"mbc/gfx"
 	"mbc/gfx/assets"
+	mu "mbc/gui/microui"
+
+	"solod.dev/so/c"
 )
 
 var ButtonSize = gfx.Rectangle{
 	W: 200, H: 20,
+}
+
+func ButtonEx(label string, opt c.Int) int {
+	res := 0
+
+	id := ctx.GetID([]byte(label))
+
+	r := mu.LayoutNext(&ctx)
+
+	if opt&mu.OptNointeract == 0 {
+		mu.UpdateControl(&ctx, id, r, opt)
+		/* handle click */
+		if ctx.MousePressed == mu.MouseLeft && ctx.Focus == id {
+			res |= mu.ResSubmit
+		}
+	}
+
+	/* draw */
+	drawButtonFrame(&ctx, id, r, opt)
+
+	return res
+}
+func drawButtonFrame(ctx *mu.Context, id c.UInt, r mu.Rect, opt c.Int) {
+	var imgId c.Int
+	if opt&mu.OptNointeract != 0 {
+		imgId = ImageButtonDisabled
+	} else if ctx.Focus == id || ctx.Hover == id {
+		imgId = ImageButtonFocused
+	}
+	mu.DrawImage(ctx, r, imgId)
 }
 
 func Button(Text string, bbox gfx.Rectangle, Hovered bool, Enabled bool) {

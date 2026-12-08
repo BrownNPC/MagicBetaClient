@@ -83,6 +83,7 @@ func (s *State) Update() bool {
 	case SCREEN_INGAME:
 		s.Screen_InGame(&s.ScreenInGameState, screen)
 	}
+	gui.Render()
 	gfx.EndDrawing()
 
 	return true
