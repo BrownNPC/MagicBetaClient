@@ -3,6 +3,7 @@ package SDL
 import (
 	"mbc/game"
 	"mbc/gfx"
+	"mbc/gui"
 	mu "mbc/gui/microui"
 	"mbc/mix"
 	"mbc/sdl"
@@ -18,6 +19,8 @@ var _ string
 type AppState struct {
 	lastTime time.Time
 	game     game.State
+
+	gctx mu.Context
 
 	wireframeMode bool
 
@@ -42,7 +45,6 @@ func AppInit(appState *any, argc c.Int, argv **c.Char) sdl.AppResult {
 		sdl.Log("SDL init failed %s", sdl.GetError().Error())
 		return sdl.APP_FAILURE
 	}
-	mu.Init()
 	window := sdl.CreateWindow("MagicBetaClient", 480, 272,
 		sdl.WINDOW_OPENGL|
 			sdl.WINDOW_RESIZABLE|
@@ -52,11 +54,12 @@ func AppInit(appState *any, argc c.Int, argv **c.Char) sdl.AppResult {
 		return sdl.APP_FAILURE
 	}
 	gfx.Init(window)
+	gui.Init()
 	mix.Init()
 	state.game.TargetFPS = 60
 	state.game.Init()
 	state.lastTime = time.Now()
-
+	mu.Init(&state.gctx)
 	return sdl.APP_CONTINUE
 }
 

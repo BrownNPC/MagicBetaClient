@@ -683,6 +683,7 @@ func (fnt *Font) Destroy() {
 	UnloadTexture(fnt.Atlas)
 	*fnt = Font{}
 }
+// Scale is multiplied by font.TextSize
 func (fnt *Font) DrawRunes(text []rune, position Vector2, scale, rotation float32, color Color, darken bool) {
 	if len(text) == 0 {
 		return
