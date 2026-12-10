@@ -1,0 +1,6 @@
+build/
+_build*
+transpiled/
+assets/
+compile_commands.json
+perf.data
