@@ -1,0 +1,4 @@
+SDL_log SDL_log
+SDL_memcpy
+SDL_memmove
+SDL_memset
