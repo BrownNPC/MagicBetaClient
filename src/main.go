@@ -27,7 +27,7 @@ func AppInit(appState *any, argc c.Int, argv **c.Char) sdl.AppResult {
 		sdl.Log("SDL_CreateWindow Failed %s", sdl.ErrorMsg())
 		return sdl.APP_FAILURE
 	}
-	renderer := sdl.CreateRenderer(window, "r")
+	renderer := sdl.CreateRenderer(window, "")
 	if renderer == nil {
 		sdl.Log("SDL_CreateRenderer Failed %s", sdl.ErrorMsg())
 		return sdl.APP_FAILURE

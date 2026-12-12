@@ -45,7 +45,7 @@ set(SDL_STATIC ON CACHE BOOL "" FORCE)
 endif()
 
 # add sources
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS ./transpiled/*.c src/*.c)
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS ./transpiled/*.c 3rdparty/*.c)
 # create target
 if(ANDROID)
   add_library(${PROJECT_NAME} SHARED ${SOURCES}) # android needs shared library.
@@ -54,7 +54,7 @@ else()
   add_executable(${PROJECT_NAME} ${SOURCES})
 endif()
 
-target_include_directories(${PROJECT_NAME} PUBLIC ./transpiled src/ vendored)
+target_include_directories(${PROJECT_NAME} PUBLIC ./transpiled 3rdparty)
 
 if (SANITIZE)
    target_compile_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
