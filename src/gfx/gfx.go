@@ -2,10 +2,11 @@ package gfx
 
 import (
 	"mbc/sdl"
-	"solod.dev/so/mem"
 )
 
 type Color struct{ R, G, B, A uint8 }
+
+const Tau = 2 * 3.14159265358979323846264338327950288419716939937510582097494459 // https://oeis.org/A000796
 
 // Java edition chat colors
 var (
@@ -27,75 +28,66 @@ var (
 	White       = Color{255, 255, 255, 255} // §f
 )
 
-type Vecor2D struct {
+type Vector2D struct {
 	X, Y float32
 }
 
-type Rectangle struct{ X, Y, W, H float32 }
+type Rectangle struct{ X, Y, W, H int32 }
 
 // TextureProperties describe the format of the texture resource.
 // it should be immutable.
 type Texture struct {
-	Width, Height int
+	Width, Height int32
 	ID            int
 }
 
-// PixelFormat is the pixel format used by everything.
-const PixelFormat = sdl.PIXELFORMAT_ABGR4444
+func (t Texture) Rect() Rectangle { return Rectangle{W: t.Width, H: t.Height} }
 
-type Device interface {
-	BeginDrawing()
-	Clear(c Color)
-	EndDrawing()
+// Device is the initialized Graphics API.
+var Device GraphicsAPI
 
+type GraphicsAPI interface {
 	// Called every time the window pixel size changes.
 	SetupViewport(w, h int32)
 
-	// NewTexture should upload the image data to the GPU in ABGR_4444 format.
+	// NewTexture should upload the image data to the GPU in the most optimized
+	// format usable for the device.
 	NewTexture(s *sdl.Surface) (Texture, bool)
-}
+	// DestroyTexture will free texture resources.
+	// It is safe to call this with an uninitialized texture.
+	DestroyTexture(Texture)
+	// UpdateTexture takes in target texture,
+	// a subsection of the texture, and pixels for that subsection.
+	// length of the pixels slice MUST be Rectangle.W * Rectangle*H
+	UpdateTexture(Texture, Rectangle, []Color)
 
-// LoadSurface loads a PNG into an SDL surface into the correct pixel format.
-func LoadSurface(storage *sdl.Storage, path string) *sdl.Surface {
-	size, ok := storage.GetFileSize(path)
-	if !ok {
-		sdl.Log("gfx: Asset not found (%s), %s", path, sdl.GetErrorMsg())
-		return nil
-	}
-	// load the file into memory.
-	buf := mem.AllocSlice[byte](mem.System, size, size)
-	defer mem.FreeSlice(mem.System, buf)
-	if !storage.ReadFile(buf, path) {
-		sdl.Log("gfx: Unable to read file into memory (%s), %s", path, sdl.GetErrorMsg())
-		return nil
-	}
-	// decide png
-	file := sdl.IOFromByteSlice(buf)
-	src := sdl.LoadPNG_IO(file, true)
-	defer sdl.DestroySurface(src)
-	if src == nil {
-		sdl.Log("gfx: Failed to load PNG from memory: %s", sdl.GetErrorMsg())
-		return nil
-	}
-	// convert to required pixel format
-	converted := sdl.ConvertSurface(src, PixelFormat)
-	if converted == nil {
-		sdl.Log("gfx: Failed to convert PNG into correct pixel format: %s", sdl.GetErrorMsg())
-		return nil
-	}
-	return converted
+	BeginDrawing()
+	Clear(c Color)
+	BeginMode2D()
+
+	// DrawTexture will blit the texture onto the screen.
+	// rotation is specified in turns.
+	DrawTexture(t Texture, src, dst Rectangle, rot float32, tint Color)
+	// DrawTextureTiled will draw the texture tiled.
+	DrawTextureTiled(t Texture, dst Rectangle, tileScale float32, tint Color)
+	// DrawRectangle will draw an axis-aligned rectangle.
+	DrawRectangle(Rectangle, Color)
+
+	EndMode2D()
+	EndDrawing()
 }
 
 // LoadTexture loads a texture file from title storage and uploads it to the device.
-func LoadTexture(d Device, storage *sdl.Storage, path string) Texture {
+func LoadTexture(storage *sdl.Storage, path string) Texture {
 	// load the surface in the required format
-	surface := LoadSurface(storage, path)
+	surface := sdl.LoadSurfaceFromStorage(storage, path)
+	defer sdl.DestroySurface(surface)
 	if surface == nil {
 		sdl.Log("gfx: LoadTexture: Failed load surface")
 		return Texture{}
 	}
 	// upload it to the gpu
-	t, ok := d.NewTexture(surface)
+	t, ok := Device.NewTexture(surface)
 	if !ok {
 		sdl.Log("gfx: LoadTexture: failed to create texture on device")
 	}

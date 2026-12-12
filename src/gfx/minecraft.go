@@ -1,0 +1,199 @@
+package gfx
+
+import (
+	"mbc/sdl"
+)
+
+const (
+	// How many glyphs in the minecraft font atlas
+	McFontGlyphsPerRow = 16
+
+	// https://minecraft.wiki/w/Formatting_codes
+	//
+	// NOTE: only color formatting codes are supported in beta 1.7.3
+	McFormattingPrefix rune = '§'
+)
+
+type MinecraftFont struct {
+	Atlas      Texture
+	CharWidths [256]uint8
+
+	// read-only: height of text
+	TextHeight int
+}
+
+func GetTextWidth(fnt MinecraftFont, text []rune) int {
+	if len(text) == 0 {
+		return 0
+	}
+	var width int = 0.0
+	for i := 0; i < len(text); i++ {
+		r := text[i]
+		if r == McFormattingPrefix {
+			i++
+			continue
+		}
+		if r >= 0 && r <= 255 {
+			width += int(fnt.CharWidths[r])
+		}
+	}
+	return width
+}
+func hexVal(r rune) int {
+	switch {
+	case r >= '0' && r <= '9':
+		return int(r - '0')
+	case r >= 'a' && r <= 'f':
+		return int(r-'a') + 10
+	case r >= 'A' && r <= 'F':
+		return int(r-'A') + 10
+	}
+	return -1
+}
+
+func formatColor(index uint8, a uint8) Color {
+	base := (index >> 3 & 1) * 85
+	r := (index>>2&1)*170 + base
+	g := (index>>1&1)*170 + base
+	b := (index&1)*170 + base
+	if index == 6 {
+		r += 85 // gold
+	}
+	if index >= 16 { // darkened (shadow) variants
+		r /= 4
+		g /= 4
+		b /= 4
+	}
+	return Color{r, g, b, a}
+}
+
+// rotation is in turns, clockwise. Device.DrawTexture must rotate about dst's
+// top-left corner.
+func DrawText(fnt MinecraftFont, text string, position Vector2D, scale, rotation float32, color Color, darken bool) {
+	if len(text) == 0 {
+		return
+	}
+	if darken {
+		color.R /= 4
+		color.G /= 4
+		color.B /= 4
+	}
+	runes := []rune(text)
+
+	cs := int32(fnt.TextHeight)
+	lineH := float32(cs) * scale
+
+	lines := 1
+	for _, r := range runes {
+		if r == '\n' {
+			lines++
+		}
+	}
+	hx := scale * float32(GetTextWidth(fnt, runes)) * 0.5 // block center, local space
+	hy := lineH * float32(lines) * 0.5
+
+	var sine, cos float32 = 0, 1 // unrotated fast path
+	if rotation != 0 {
+		sine = sdl.Sinf(rotation * Tau)
+		cos = sdl.Cosf(rotation * Tau)
+	}
+
+	var lx, ly float32
+	for i := 0; i < len(runes); i++ {
+		for i+1 < len(runes) && runes[i] == McFormattingPrefix {
+			code := hexVal(runes[i+1])
+			if code < 0 {
+				code = 15
+			}
+			i += 2
+			idx := uint8(code)
+			if darken {
+				idx += 16
+			}
+			color = formatColor(idx, color.A)
+		}
+		if i >= len(runes) {
+			break
+		}
+
+		ch := runes[i]
+		if ch == '\n' {
+			lx = 0
+			ly += lineH
+			continue
+		}
+		if ch < 0 || ch >= 256 {
+			ch = '?'
+		}
+
+		src := Rectangle{
+			X: (ch % McFontGlyphsPerRow) * cs,
+			Y: (ch / McFontGlyphsPerRow) * cs,
+			W: cs, H: cs,
+		}
+		dx, dy := lx-hx, ly-hy
+		dst := Rectangle{
+			X: int32(sdl.Roundf(position.X + hx + dx*cos - dy*sine)),
+			Y: int32(sdl.Roundf(position.Y + hy + dx*sine + dy*cos)),
+			W: int32(sdl.Roundf(lineH)),
+			H: int32(sdl.Roundf(lineH)),
+		}
+		Device.DrawTexture(fnt.Atlas, src, dst, rotation, color)
+
+		lx += float32(fnt.CharWidths[ch]) * scale
+	}
+}
+func LoadFont(storage *sdl.Storage, path string) (MinecraftFont, bool) {
+	surface := sdl.LoadSurfaceFromStorage(storage, path)
+	defer sdl.DestroySurface(surface)
+	if surface == nil {
+		sdl.Log("gfx: LoadFont: failed to load surface: %s", sdl.GetErrorMsg())
+		return MinecraftFont{}, false
+	}
+
+	atlas, ok := Device.NewTexture(surface)
+	if !ok {
+		sdl.Log("gfx: LoadFont: failed to load atlas")
+		return MinecraftFont{}, false
+	}
+	const glyphsPerRow = McFontGlyphsPerRow
+	fnt := MinecraftFont{Atlas: atlas, TextHeight: int(atlas.Width / glyphsPerRow)}
+
+	atlasSize := int(surface.W)
+	glyphSize := atlasSize / glyphsPerRow
+
+	for charCode := range 256 {
+		col := charCode % glyphsPerRow
+		row := charCode / glyphsPerRow
+
+		glyphWidth := glyphSize - 1
+
+		for glyphWidth >= 0 {
+			emptyColumn := true
+
+			pixelX := col*glyphSize + glyphWidth
+
+			for y := range glyphSize {
+				pixelY := row*glyphSize + y
+
+				if surface.GetPixel(pixelX, pixelY).A > 0 {
+					emptyColumn = false
+					break
+				}
+			}
+
+			if !emptyColumn {
+				break
+			}
+
+			glyphWidth--
+		}
+
+		if charCode == ' ' {
+			glyphWidth = 2
+		}
+
+		fnt.CharWidths[charCode] = uint8(glyphWidth + 2)
+	}
+	return fnt, true
+}

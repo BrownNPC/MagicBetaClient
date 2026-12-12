@@ -7,6 +7,7 @@ import (
 	"unsafe"
 
 	"solod.dev/so/c"
+	"solod.dev/so/mem"
 )
 
 func GetErrorMsg() string {
@@ -34,4 +35,51 @@ func (storage *Storage) ReadFile(buf []byte, path string) bool {
 }
 func IOFromByteSlice(buf []byte) *IOStream {
 	return IOFromMem(unsafe.SliceData(buf), c.Size(len(buf)))
+}
+
+// LoadSurface loads an image into an SDL surface.
+// returned surface must still be destroyed with sdl.DestroySurface
+func LoadSurfaceFromStorage(storage *Storage, path string) *Surface {
+	size, ok := storage.GetFileSize(path)
+	if !ok {
+		return nil
+	}
+	// load the file into memory.
+	buf := mem.AllocSlice[byte](mem.System, size, size)
+	defer mem.FreeSlice(mem.System, buf)
+	if !storage.ReadFile(buf, path) {
+		return nil
+	}
+	// decode PNG
+	file := IOFromByteSlice(buf)
+	if file == nil {
+		return nil
+	}
+	surface := LoadSurface_IO(file, true)
+	if surface == nil {
+		return nil
+	}
+	return surface
+}
+
+func (s *Surface) GetPixels() []uint8 {
+	base := s.Pixels.(*uint8)
+	size := int(4 * s.W * s.H)
+	return c.Slice(base, size, size)
+}
+
+// Get a pixel from the image.
+func (s *Surface) GetPixel(x, y int) Color {
+	if x < 0 || y < 0 || x >= int(s.W) || y >= int(s.H) {
+		panic("out of bounds")
+	}
+	base := s.Pixels.(*c.UChar)
+	p := c.PtrAdd(base, y*int(s.Pitch)+x*4)
+
+	return Color{
+		R: *p,
+		G: *(c.PtrAdd(p, 1)),
+		B: *(c.PtrAdd(p, 2)),
+		A: *(c.PtrAdd(p, 3)),
+	}
 }
