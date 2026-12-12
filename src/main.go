@@ -10,6 +10,7 @@ import (
 var _ string
 
 type AppState struct {
+	window   *sdl.Window
 	lastTime time.Time
 }
 
@@ -17,25 +18,24 @@ var state AppState
 
 func AppInit(appState *any, argc c.Int, argv **c.Char) sdl.AppResult {
 	if !sdl.Init(sdl.INIT_VIDEO | sdl.INIT_GAMEPAD) {
-		sdl.Log("SDL init failed %s", sdl.ErrorMsg())
+		sdl.Log("SDL init failed %s", sdl.GetErrorMsg())
 		return sdl.APP_FAILURE
 	}
 	window := sdl.CreateWindow("MagicBetaClient", 480, 272,
 		sdl.WINDOW_RESIZABLE|
 			sdl.WINDOW_HIGH_PIXEL_DENSITY)
 	if window == nil {
-		sdl.Log("SDL_CreateWindow Failed %s", sdl.ErrorMsg())
+		sdl.Log("SDL_CreateWindow Failed %s", sdl.GetErrorMsg())
 		return sdl.APP_FAILURE
 	}
-	renderer := sdl.CreateRenderer(window, "")
-	if renderer == nil {
-		sdl.Log("SDL_CreateRenderer Failed %s", sdl.ErrorMsg())
-		return sdl.APP_FAILURE
-	}
+	state.window = window
 	return sdl.APP_CONTINUE
 }
 
 func AppIterate(appState any) sdl.AppResult {
+	surface := sdl.GetWindowSurface(state.window)
+	sdl.FillSurfaceRect(surface, nil, sdl.MapSurfaceRGB(surface, 40, 40, 45))
+	sdl.UpdateWindowSurface(state.window)
 	return sdl.APP_CONTINUE
 }
 

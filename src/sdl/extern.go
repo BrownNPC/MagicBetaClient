@@ -5126,7 +5126,7 @@ type ConstFPoint struct {
 	Y float32 `c:"y"`
 }
 
-//so:extern DUMMY_ENUM
+//so:extern SDL_DUMMY_ENUM
 type DUMMY_ENUM c.Int
 
 /**
@@ -5142,7 +5142,7 @@ type DUMMY_ENUM c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern AssertState
+//so:extern SDL_AssertState
 type AssertState c.Int
 
 /**
@@ -5150,7 +5150,7 @@ type AssertState c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern AsyncIOTaskType
+//so:extern SDL_AsyncIOTaskType
 type AsyncIOTaskType c.Int
 
 /**
@@ -5158,7 +5158,7 @@ type AsyncIOTaskType c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern AsyncIOResult
+//so:extern SDL_AsyncIOResult
 type AsyncIOResult c.Int
 
 /**
@@ -5166,7 +5166,7 @@ type AsyncIOResult c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern PropertyType
+//so:extern SDL_PropertyType
 type PropertyType c.Int
 
 /**
@@ -5180,7 +5180,7 @@ type PropertyType c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern ThreadPriority
+//so:extern SDL_ThreadPriority
 type ThreadPriority c.Int
 
 /**
@@ -5192,7 +5192,7 @@ type ThreadPriority c.Int
  *
  * \sa SDL_GetThreadState
  */
-//so:extern ThreadState
+//so:extern SDL_ThreadState
 type ThreadState c.Int
 
 /**
@@ -5200,7 +5200,7 @@ type ThreadState c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern InitStatus
+//so:extern SDL_InitStatus
 type InitStatus c.Int
 
 /**
@@ -5208,7 +5208,7 @@ type InitStatus c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern IOStatus
+//so:extern SDL_IOStatus
 type IOStatus c.Int
 
 /**
@@ -5219,7 +5219,7 @@ type IOStatus c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern IOWhence
+//so:extern SDL_IOWhence
 type IOWhence c.Int
 
 /**
@@ -5236,7 +5236,7 @@ type IOWhence c.Int
  * \sa SDL_AUDIO_ISSIGNED
  * \sa SDL_AUDIO_ISUNSIGNED
  */
-//so:extern AudioFormat
+//so:extern SDL_AudioFormat
 type AudioFormat c.Int
 
 /**
@@ -5245,7 +5245,7 @@ type AudioFormat c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern BlendOperation
+//so:extern SDL_BlendOperation
 type BlendOperation c.Int
 
 /**
@@ -5258,7 +5258,7 @@ type BlendOperation c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern BlendFactor
+//so:extern SDL_BlendFactor
 type BlendFactor c.Int
 
 /**
@@ -5266,7 +5266,7 @@ type BlendFactor c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern PixelType
+//so:extern SDL_PixelType
 type PixelType c.Int
 
 /**
@@ -5274,7 +5274,7 @@ type PixelType c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern BitmapOrder
+//so:extern SDL_BitmapOrder
 type BitmapOrder c.Int
 
 /**
@@ -5282,7 +5282,7 @@ type BitmapOrder c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern PackedOrder
+//so:extern SDL_PackedOrder
 type PackedOrder c.Int
 
 /**
@@ -5290,7 +5290,7 @@ type PackedOrder c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern ArrayOrder
+//so:extern SDL_ArrayOrder
 type ArrayOrder c.Int
 
 /**
@@ -5298,7 +5298,7 @@ type ArrayOrder c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern PackedLayout
+//so:extern SDL_PackedLayout
 type PackedLayout c.Int
 
 /**
@@ -5338,7 +5338,7 @@ type PackedLayout c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern PixelFormat
+//so:extern SDL_PixelFormat
 type PixelFormat c.Int
 
 /**
@@ -5346,7 +5346,7 @@ type PixelFormat c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern ColorType
+//so:extern SDL_ColorType
 type ColorType c.Int
 
 /**
@@ -5355,7 +5355,7 @@ type ColorType c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern ColorRange
+//so:extern SDL_ColorRange
 type ColorRange c.Int
 
 /**
@@ -5364,7 +5364,7 @@ type ColorRange c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern ColorPrimaries
+//so:extern SDL_ColorPrimaries
 type ColorPrimaries c.Int
 
 /**
@@ -5374,7 +5374,7 @@ type ColorPrimaries c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern TransferCharacteristics
+//so:extern SDL_TransferCharacteristics
 type TransferCharacteristics c.Int
 
 /**
@@ -5384,7 +5384,7 @@ type TransferCharacteristics c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern MatrixCoefficients
+//so:extern SDL_MatrixCoefficients
 type MatrixCoefficients c.Int
 
 /**
@@ -5392,7 +5392,7 @@ type MatrixCoefficients c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern ChromaLocation
+//so:extern SDL_ChromaLocation
 type ChromaLocation c.Int
 
 /**
@@ -5410,7 +5410,7 @@ type ChromaLocation c.Int
  * \sa SDL_MatrixCoefficients
  * \sa SDL_TransferCharacteristics
  */
-//so:extern Colorspace
+//so:extern SDL_Colorspace
 type Colorspace c.Int
 
 /**
@@ -5418,7 +5418,7 @@ type Colorspace c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern ScaleMode
+//so:extern SDL_ScaleMode
 type ScaleMode c.Int
 
 /**
@@ -5426,7 +5426,7 @@ type ScaleMode c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern FlipMode
+//so:extern SDL_FlipMode
 type FlipMode c.Int
 
 /**
@@ -5436,7 +5436,7 @@ type FlipMode c.Int
  *
  * \sa SDL_GetCameraPosition
  */
-//so:extern CameraPosition
+//so:extern SDL_CameraPosition
 type CameraPosition c.Int
 
 /**
@@ -5446,7 +5446,7 @@ type CameraPosition c.Int
  *
  * \sa SDL_GetCameraPermissionState
  */
-//so:extern CameraPermissionState
+//so:extern SDL_CameraPermissionState
 type CameraPermissionState c.Int
 
 /**
@@ -5454,7 +5454,7 @@ type CameraPermissionState c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern SystemTheme
+//so:extern SDL_SystemTheme
 type SystemTheme c.Int
 
 /**
@@ -5462,7 +5462,7 @@ type SystemTheme c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern DisplayOrientation
+//so:extern SDL_DisplayOrientation
 type DisplayOrientation c.Int
 
 /**
@@ -5470,7 +5470,7 @@ type DisplayOrientation c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern FlashOperation
+//so:extern SDL_FlashOperation
 type FlashOperation c.Int
 
 /**
@@ -5478,7 +5478,7 @@ type FlashOperation c.Int
  *
  * \since This enum is available since SDL 3.2.8.
  */
-//so:extern ProgressState
+//so:extern SDL_ProgressState
 type ProgressState c.Int
 
 /**
@@ -5498,7 +5498,7 @@ type ProgressState c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern GLAttr
+//so:extern SDL_GLAttr
 type GLAttr c.Int
 
 /**
@@ -5510,7 +5510,7 @@ type GLAttr c.Int
  *
  * \sa SDL_HitTest
  */
-//so:extern HitTestResult
+//so:extern SDL_HitTestResult
 type HitTestResult c.Int
 
 /**
@@ -5523,7 +5523,7 @@ type HitTestResult c.Int
  *
  * \sa SDL_ShowFileDialogWithProperties
  */
-//so:extern FileDialogType
+//so:extern SDL_FileDialogType
 type FileDialogType c.Int
 
 /**
@@ -5533,7 +5533,7 @@ type FileDialogType c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern PowerState
+//so:extern SDL_PowerState
 type PowerState c.Int
 
 /**
@@ -5590,7 +5590,7 @@ type PowerState c.Int
  *
  * \sa SDL_GetCurrentDisplayOrientation
  */
-//so:extern SensorType
+//so:extern SDL_SensorType
 type SensorType c.Int
 
 /**
@@ -5609,7 +5609,7 @@ type SensorType c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern JoystickType
+//so:extern SDL_JoystickType
 type JoystickType c.Int
 
 /**
@@ -5620,7 +5620,7 @@ type JoystickType c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern JoystickConnectionState
+//so:extern SDL_JoystickConnectionState
 type JoystickConnectionState c.Int
 
 /**
@@ -5632,7 +5632,7 @@ type JoystickConnectionState c.Int
  * simply most closely match that console's controllers (does it have A/B/X/Y
  * buttons or X/O/Square/Triangle? Does it have a touchpad? etc).
  */
-//so:extern GamepadType
+//so:extern SDL_GamepadType
 type GamepadType c.Int
 
 /**
@@ -5659,7 +5659,7 @@ type GamepadType c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern GamepadButton
+//so:extern SDL_GamepadButton
 type GamepadButton c.Int
 
 /**
@@ -5673,7 +5673,7 @@ type GamepadButton c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern GamepadButtonLabel
+//so:extern SDL_GamepadButtonLabel
 type GamepadButtonLabel c.Int
 
 /**
@@ -5690,7 +5690,7 @@ type GamepadButtonLabel c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern GamepadAxis
+//so:extern SDL_GamepadAxis
 type GamepadAxis c.Int
 
 /**
@@ -5701,7 +5701,7 @@ type GamepadAxis c.Int
  * \sa SDL_GamepadHasCapSense
  * \sa SDL_GetGamepadCapSense
  */
-//so:extern GamepadCapSenseType
+//so:extern SDL_GamepadCapSenseType
 type GamepadCapSenseType c.Int
 
 /**
@@ -5714,7 +5714,7 @@ type GamepadCapSenseType c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern GamepadBindingType
+//so:extern SDL_GamepadBindingType
 type GamepadBindingType c.Int
 
 /**
@@ -5731,7 +5731,7 @@ type GamepadBindingType c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern Scancode
+//so:extern SDL_Scancode
 type Scancode c.Int
 
 /**
@@ -5745,7 +5745,7 @@ type Scancode c.Int
  *
  * \sa SDL_StartTextInputWithProperties
  */
-//so:extern TextInputType
+//so:extern SDL_TextInputType
 type TextInputType c.Int
 
 /**
@@ -5759,7 +5759,7 @@ type TextInputType c.Int
  *
  * \sa SDL_StartTextInputWithProperties
  */
-//so:extern Capitalization
+//so:extern SDL_Capitalization
 type Capitalization c.Int
 
 /**
@@ -5767,7 +5767,7 @@ type Capitalization c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern SystemCursor
+//so:extern SDL_SystemCursor
 type SystemCursor c.Int
 
 /**
@@ -5775,7 +5775,7 @@ type SystemCursor c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern MouseWheelDirection
+//so:extern SDL_MouseWheelDirection
 type MouseWheelDirection c.Int
 
 /**
@@ -5783,7 +5783,7 @@ type MouseWheelDirection c.Int
  *
  * \since This enum is available since SDL 3.6.0.
  */
-//so:extern NotificationPriority
+//so:extern SDL_NotificationPriority
 type NotificationPriority c.Int
 
 /**
@@ -5791,7 +5791,7 @@ type NotificationPriority c.Int
  *
  * \since This enum is available since SDL 3.6.0.
  */
-//so:extern NotificationActionType
+//so:extern SDL_NotificationActionType
 type NotificationActionType c.Int
 
 /**
@@ -5799,7 +5799,7 @@ type NotificationActionType c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern TouchDeviceType
+//so:extern SDL_TouchDeviceType
 type TouchDeviceType c.Int
 
 /**
@@ -5817,7 +5817,7 @@ type TouchDeviceType c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern PenAxis
+//so:extern SDL_PenAxis
 type PenAxis c.Int
 
 /**
@@ -5835,7 +5835,7 @@ type PenAxis c.Int
  *
  * \since This enum is available since SDL 3.4.0.
  */
-//so:extern PenDeviceType
+//so:extern SDL_PenDeviceType
 type PenDeviceType c.Int
 
 /**
@@ -5843,7 +5843,7 @@ type PenDeviceType c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern EventType
+//so:extern SDL_EventType
 type EventType c.Int
 
 /**
@@ -5851,7 +5851,7 @@ type EventType c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern EventAction
+//so:extern SDL_EventAction
 type EventAction c.Int
 
 /**
@@ -5883,7 +5883,7 @@ type EventAction c.Int
  *
  * \sa SDL_GetUserFolder
  */
-//so:extern Folder
+//so:extern SDL_Folder
 type Folder c.Int
 
 /**
@@ -5896,7 +5896,7 @@ type Folder c.Int
  *
  * \sa SDL_PathInfo
  */
-//so:extern PathType
+//so:extern SDL_PathType
 type PathType c.Int
 
 /**
@@ -5906,7 +5906,7 @@ type PathType c.Int
  *
  * \sa SDL_EnumerateDirectoryCallback
  */
-//so:extern EnumerationResult
+//so:extern SDL_EnumerationResult
 type EnumerationResult c.Int
 
 /**
@@ -5930,7 +5930,7 @@ type EnumerationResult c.Int
  *
  * \sa SDL_CreateGPUGraphicsPipeline
  */
-//so:extern GPUPrimitiveType
+//so:extern SDL_GPUPrimitiveType
 type GPUPrimitiveType c.Int
 
 /**
@@ -5941,7 +5941,7 @@ type GPUPrimitiveType c.Int
  *
  * \sa SDL_BeginGPURenderPass
  */
-//so:extern GPULoadOp
+//so:extern SDL_GPULoadOp
 type GPULoadOp c.Int
 
 /**
@@ -5952,7 +5952,7 @@ type GPULoadOp c.Int
  *
  * \sa SDL_BeginGPURenderPass
  */
-//so:extern GPUStoreOp
+//so:extern SDL_GPUStoreOp
 type GPUStoreOp c.Int
 
 /**
@@ -5962,7 +5962,7 @@ type GPUStoreOp c.Int
  *
  * \sa SDL_CreateGPUGraphicsPipeline
  */
-//so:extern GPUIndexElementSize
+//so:extern SDL_GPUIndexElementSize
 type GPUIndexElementSize c.Int
 
 /**
@@ -6056,7 +6056,7 @@ type GPUIndexElementSize c.Int
  * \sa SDL_CreateGPUTexture
  * \sa SDL_GPUTextureSupportsFormat
  */
-//so:extern GPUTextureFormat
+//so:extern SDL_GPUTextureFormat
 type GPUTextureFormat c.Int
 
 /**
@@ -6066,7 +6066,7 @@ type GPUTextureFormat c.Int
  *
  * \sa SDL_CreateGPUTexture
  */
-//so:extern GPUTextureType
+//so:extern SDL_GPUTextureType
 type GPUTextureType c.Int
 
 /**
@@ -6080,7 +6080,7 @@ type GPUTextureType c.Int
  * \sa SDL_CreateGPUTexture
  * \sa SDL_GPUTextureSupportsSampleCount
  */
-//so:extern GPUSampleCount
+//so:extern SDL_GPUSampleCount
 type GPUSampleCount c.Int
 
 /**
@@ -6090,7 +6090,7 @@ type GPUSampleCount c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern GPUCubeMapFace
+//so:extern SDL_GPUCubeMapFace
 type GPUCubeMapFace c.Int
 
 /**
@@ -6103,7 +6103,7 @@ type GPUCubeMapFace c.Int
  *
  * \sa SDL_CreateGPUTransferBuffer
  */
-//so:extern GPUTransferBufferUsage
+//so:extern SDL_GPUTransferBufferUsage
 type GPUTransferBufferUsage c.Int
 
 /**
@@ -6113,7 +6113,7 @@ type GPUTransferBufferUsage c.Int
  *
  * \sa SDL_CreateGPUShader
  */
-//so:extern GPUShaderStage
+//so:extern SDL_GPUShaderStage
 type GPUShaderStage c.Int
 
 /**
@@ -6123,7 +6123,7 @@ type GPUShaderStage c.Int
  *
  * \sa SDL_CreateGPUGraphicsPipeline
  */
-//so:extern GPUVertexElementFormat
+//so:extern SDL_GPUVertexElementFormat
 type GPUVertexElementFormat c.Int
 
 /**
@@ -6133,7 +6133,7 @@ type GPUVertexElementFormat c.Int
  *
  * \sa SDL_CreateGPUGraphicsPipeline
  */
-//so:extern GPUVertexInputRate
+//so:extern SDL_GPUVertexInputRate
 type GPUVertexInputRate c.Int
 
 /**
@@ -6143,7 +6143,7 @@ type GPUVertexInputRate c.Int
  *
  * \sa SDL_CreateGPUGraphicsPipeline
  */
-//so:extern GPUFillMode
+//so:extern SDL_GPUFillMode
 type GPUFillMode c.Int
 
 /**
@@ -6153,7 +6153,7 @@ type GPUFillMode c.Int
  *
  * \sa SDL_CreateGPUGraphicsPipeline
  */
-//so:extern GPUCullMode
+//so:extern SDL_GPUCullMode
 type GPUCullMode c.Int
 
 /**
@@ -6164,7 +6164,7 @@ type GPUCullMode c.Int
  *
  * \sa SDL_CreateGPUGraphicsPipeline
  */
-//so:extern GPUFrontFace
+//so:extern SDL_GPUFrontFace
 type GPUFrontFace c.Int
 
 /**
@@ -6174,7 +6174,7 @@ type GPUFrontFace c.Int
  *
  * \sa SDL_CreateGPUGraphicsPipeline
  */
-//so:extern GPUCompareOp
+//so:extern SDL_GPUCompareOp
 type GPUCompareOp c.Int
 
 /**
@@ -6185,7 +6185,7 @@ type GPUCompareOp c.Int
  *
  * \sa SDL_CreateGPUGraphicsPipeline
  */
-//so:extern GPUStencilOp
+//so:extern SDL_GPUStencilOp
 type GPUStencilOp c.Int
 
 /**
@@ -6199,7 +6199,7 @@ type GPUStencilOp c.Int
  *
  * \sa SDL_CreateGPUGraphicsPipeline
  */
-//so:extern GPUBlendOp
+//so:extern SDL_GPUBlendOp
 type GPUBlendOp c.Int
 
 /**
@@ -6213,7 +6213,7 @@ type GPUBlendOp c.Int
  *
  * \sa SDL_CreateGPUGraphicsPipeline
  */
-//so:extern GPUBlendFactor
+//so:extern SDL_GPUBlendFactor
 type GPUBlendFactor c.Int
 
 /**
@@ -6223,7 +6223,7 @@ type GPUBlendFactor c.Int
  *
  * \sa SDL_CreateGPUSampler
  */
-//so:extern GPUFilter
+//so:extern SDL_GPUFilter
 type GPUFilter c.Int
 
 /**
@@ -6233,7 +6233,7 @@ type GPUFilter c.Int
  *
  * \sa SDL_CreateGPUSampler
  */
-//so:extern GPUSamplerMipmapMode
+//so:extern SDL_GPUSamplerMipmapMode
 type GPUSamplerMipmapMode c.Int
 
 /**
@@ -6244,7 +6244,7 @@ type GPUSamplerMipmapMode c.Int
  *
  * \sa SDL_CreateGPUSampler
  */
-//so:extern GPUSamplerAddressMode
+//so:extern SDL_GPUSamplerAddressMode
 type GPUSamplerAddressMode c.Int
 
 /**
@@ -6272,7 +6272,7 @@ type GPUSamplerAddressMode c.Int
  * \sa SDL_WindowSupportsGPUPresentMode
  * \sa SDL_WaitAndAcquireGPUSwapchainTexture
  */
-//so:extern GPUPresentMode
+//so:extern SDL_GPUPresentMode
 type GPUPresentMode c.Int
 
 /**
@@ -6301,7 +6301,7 @@ type GPUPresentMode c.Int
  * \sa SDL_WindowSupportsGPUSwapchainComposition
  * \sa SDL_WaitAndAcquireGPUSwapchainTexture
  */
-//so:extern GPUSwapchainComposition
+//so:extern SDL_GPUSwapchainComposition
 type GPUSwapchainComposition c.Int
 
 /**
@@ -6309,7 +6309,7 @@ type GPUSwapchainComposition c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern Hid_bus_type
+//so:extern SDL_hid_bus_type
 type Hid_bus_type c.Int
 
 /**
@@ -6317,7 +6317,7 @@ type Hid_bus_type c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern HintPriority
+//so:extern SDL_HintPriority
 type HintPriority c.Int
 
 /**
@@ -6340,7 +6340,7 @@ type HintPriority c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern AppResult
+//so:extern SDL_AppResult
 type AppResult c.Int
 
 /**
@@ -6352,7 +6352,7 @@ type AppResult c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern LogCategory
+//so:extern SDL_LogCategory
 type LogCategory c.Int
 
 /**
@@ -6360,14 +6360,14 @@ type LogCategory c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern LogPriority
+//so:extern SDL_LogPriority
 type LogPriority c.Int
 
 /**
  * An enumeration of indices inside the colors array of
  * SDL_MessageBoxColorScheme.
  */
-//so:extern MessageBoxColorType
+//so:extern SDL_MessageBoxColorType
 type MessageBoxColorType c.Int
 
 /**
@@ -6412,7 +6412,7 @@ type MessageBoxColorType c.Int
  * \sa SDL_GetProcessInput
  * \sa SDL_GetProcessOutput
  */
-//so:extern ProcessIO
+//so:extern SDL_ProcessIO
 type ProcessIO c.Int
 
 /**
@@ -6420,7 +6420,7 @@ type ProcessIO c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern TextureAccess
+//so:extern SDL_TextureAccess
 type TextureAccess c.Int
 
 /**
@@ -6434,7 +6434,7 @@ type TextureAccess c.Int
  *
  * \since This enum is available since SDL 3.4.0.
  */
-//so:extern TextureAddressMode
+//so:extern SDL_TextureAddressMode
 type TextureAddressMode c.Int
 
 /**
@@ -6442,7 +6442,7 @@ type TextureAddressMode c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern RendererLogicalPresentation
+//so:extern SDL_RendererLogicalPresentation
 type RendererLogicalPresentation c.Int
 
 /**
@@ -6453,7 +6453,7 @@ type RendererLogicalPresentation c.Int
  * \sa SDL_GetDeviceFormFactor
  * \sa SDL_GetDeviceFormFactorName
  */
-//so:extern FormFactor
+//so:extern SDL_FormFactor
 type FormFactor c.Int
 
 /**
@@ -6461,7 +6461,7 @@ type FormFactor c.Int
  *
  * \since This enum is available since SDL 3.2.0.
  */
-//so:extern Sandbox
+//so:extern SDL_Sandbox
 type Sandbox c.Int
 
 /**
@@ -6471,7 +6471,7 @@ type Sandbox c.Int
  *
  * \sa SDL_GetDateTimeLocalePreferences
  */
-//so:extern DateFormat
+//so:extern SDL_DateFormat
 type DateFormat c.Int
 
 /**
@@ -6481,7 +6481,7 @@ type DateFormat c.Int
  *
  * \sa SDL_GetDateTimeLocalePreferences
  */
-//so:extern TimeFormat
+//so:extern SDL_TimeFormat
 type TimeFormat c.Int
 
 //so:extern DUMMY_ENUM_VALUE
