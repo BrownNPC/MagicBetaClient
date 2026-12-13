@@ -2,9 +2,11 @@ package gfx
 
 import (
 	"mbc/sdl"
-
 	"solod.dev/so/errors"
 )
+
+//so:embed gfx_extern.h
+var _ string
 
 type Color struct{ R, G, B, A uint8 }
 
@@ -52,6 +54,9 @@ var Device GraphicsAPI
 
 // GraphicsAPICreateWindow should initialize everything needed for the API to function.
 func initGraphicsAPI() GraphicsAPI
+func init() {
+	initGraphicsAPI()
+}
 
 type GraphicsAPI interface {
 	// Called every time the window pixel size changes.

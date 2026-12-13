@@ -2,12 +2,12 @@ cmake_minimum_required(VERSION 3.17)
 
 
 project(MagicBetaClient LANGUAGES C)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON CACHE BOOL "" FORCE)
 
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_EXTENSIONS ON)
 
-set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(USE_VENDORED_SDL3 "Use vendored SDL3" ON)
 option(USE_VENDORED_MIXER "Use vendored SDL_Mixer" ON)
@@ -45,7 +45,7 @@ set(SDL_STATIC ON CACHE BOOL "" FORCE)
 endif()
 
 # add sources
-file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS ./transpiled/*.c 3rdparty/*.c)
+file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS ./transpiled/*.c ./c-src/*.c)
 # create target
 if(ANDROID)
   add_library(${PROJECT_NAME} SHARED ${SOURCES}) # android needs shared library.
@@ -54,7 +54,7 @@ else()
   add_executable(${PROJECT_NAME} ${SOURCES})
 endif()
 
-target_include_directories(${PROJECT_NAME} PUBLIC ./transpiled 3rdparty)
+target_include_directories(${PROJECT_NAME} PUBLIC ./transpiled/ ./c-src/)
 
 if (SANITIZE)
    target_compile_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)

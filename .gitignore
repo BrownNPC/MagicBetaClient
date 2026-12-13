@@ -4,3 +4,4 @@ transpiled/
 assets/
 compile_commands.json
 perf.data
+.clangd
