@@ -10,6 +10,12 @@ import (
 	"solod.dev/so/mem"
 )
 
+var Error error = new(sdlError)
+
+type sdlError struct{}
+
+func (s *sdlError) Error() string { return GetErrorMsg() }
+
 func GetErrorMsg() string {
 	s := GetError()
 	if s == nil {

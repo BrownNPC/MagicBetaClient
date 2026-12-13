@@ -39,7 +39,9 @@ func GetTextWidth(fnt MinecraftFont, text []rune) int {
 	}
 	return width
 }
-func hexVal(r rune) int {
+
+// converts base 16 hex digit (A-F, 0-9) into number
+func hexDigitToNumber(r rune) int {
 	switch {
 	case r >= '0' && r <= '9':
 		return int(r - '0')
@@ -51,6 +53,7 @@ func hexVal(r rune) int {
 	return -1
 }
 
+// this is the code minecraft uses to determine format colors.
 func formatColor(index uint8, a uint8) Color {
 	base := (index >> 3 & 1) * 85
 	r := (index>>2&1)*170 + base
@@ -101,7 +104,7 @@ func DrawText(fnt MinecraftFont, text string, position Vector2D, scale, rotation
 	var lx, ly float32
 	for i := 0; i < len(runes); i++ {
 		for i+1 < len(runes) && runes[i] == McFormattingPrefix {
-			code := hexVal(runes[i+1])
+			code := hexDigitToNumber(runes[i+1])
 			if code < 0 {
 				code = 15
 			}
@@ -143,18 +146,18 @@ func DrawText(fnt MinecraftFont, text string, position Vector2D, scale, rotation
 		lx += float32(fnt.CharWidths[ch]) * scale
 	}
 }
-func LoadFont(storage *sdl.Storage, path string) (MinecraftFont, bool) {
+func LoadFont(storage *sdl.Storage, path string) (MinecraftFont, error) {
 	surface := sdl.LoadSurfaceFromStorage(storage, path)
 	defer sdl.DestroySurface(surface)
 	if surface == nil {
 		sdl.Log("gfx: LoadFont: failed to load surface: %s", sdl.GetErrorMsg())
-		return MinecraftFont{}, false
+		return MinecraftFont{}, sdl.Error
 	}
 
-	atlas, ok := Device.NewTexture(surface)
-	if !ok {
-		sdl.Log("gfx: LoadFont: failed to load atlas")
-		return MinecraftFont{}, false
+	atlas, err := Device.NewTexture(surface)
+	if err != nil {
+		sdl.Log("gfx: LoadFont: failed to load atlas: %s", err.Error())
+		return MinecraftFont{}, err
 	}
 	const glyphsPerRow = McFontGlyphsPerRow
 	fnt := MinecraftFont{Atlas: atlas, TextHeight: int(atlas.Width / glyphsPerRow)}
@@ -195,5 +198,5 @@ func LoadFont(storage *sdl.Storage, path string) (MinecraftFont, bool) {
 
 		fnt.CharWidths[charCode] = uint8(glyphWidth + 2)
 	}
-	return fnt, true
+	return fnt, nil
 }

@@ -2,6 +2,8 @@ package gfx
 
 import (
 	"mbc/sdl"
+
+	"solod.dev/so/errors"
 )
 
 type Color struct{ R, G, B, A uint8 }
@@ -28,14 +30,16 @@ var (
 	White       = Color{255, 255, 255, 255} // §f
 )
 
+var (
+	GraphicsDeviceError = errors.New("Device error occurred")
+)
+
 type Vector2D struct {
 	X, Y float32
 }
 
 type Rectangle struct{ X, Y, W, H int32 }
 
-// TextureProperties describe the format of the texture resource.
-// it should be immutable.
 type Texture struct {
 	Width, Height int32
 	ID            int
@@ -46,13 +50,18 @@ func (t Texture) Rect() Rectangle { return Rectangle{W: t.Width, H: t.Height} }
 // Device is the initialized Graphics API.
 var Device GraphicsAPI
 
+// GraphicsAPICreateWindow should initialize everything needed for the API to function.
+func initGraphicsAPI() GraphicsAPI
+
 type GraphicsAPI interface {
 	// Called every time the window pixel size changes.
 	SetupViewport(w, h int32)
+	// GetWindow should return the SDL window.
+	GetWindow() *sdl.Window
 
 	// NewTexture should upload the image data to the GPU in the most optimized
 	// format usable for the device.
-	NewTexture(s *sdl.Surface) (Texture, bool)
+	NewTexture(s *sdl.Surface) (Texture, error)
 	// DestroyTexture will free texture resources.
 	// It is safe to call this with an uninitialized texture.
 	DestroyTexture(Texture)
@@ -78,18 +87,18 @@ type GraphicsAPI interface {
 }
 
 // LoadTexture loads a texture file from title storage and uploads it to the device.
-func LoadTexture(storage *sdl.Storage, path string) Texture {
+func LoadTexture(storage *sdl.Storage, path string) (Texture, error) {
 	// load the surface in the required format
 	surface := sdl.LoadSurfaceFromStorage(storage, path)
 	defer sdl.DestroySurface(surface)
 	if surface == nil {
-		sdl.Log("gfx: LoadTexture: Failed load surface")
-		return Texture{}
+		sdl.Log("gfx: LoadTexture: Failed load surface: %s", sdl.GetErrorMsg())
+		return Texture{}, sdl.Error
 	}
 	// upload it to the gpu
-	t, ok := Device.NewTexture(surface)
-	if !ok {
-		sdl.Log("gfx: LoadTexture: failed to create texture on device")
+	t, err := Device.NewTexture(surface)
+	if err != nil {
+		sdl.Log("gfx: LoadTexture: failed to create texture on device: %s", err.Error())
 	}
-	return t
+	return t, err
 }

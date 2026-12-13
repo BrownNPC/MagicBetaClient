@@ -1,7 +1,9 @@
 package SDL
 
 import (
+	"mbc/gfx"
 	"mbc/sdl"
+
 	"solod.dev/so/c"
 	"solod.dev/so/time"
 )
@@ -29,6 +31,9 @@ func AppInit(appState *any, argc c.Int, argv **c.Char) sdl.AppResult {
 		return sdl.APP_FAILURE
 	}
 	state.window = window
+	var gapi gfx.GraphicsAPI = nil
+	_ = gapi
+
 	return sdl.APP_CONTINUE
 }
 
