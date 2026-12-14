@@ -141,7 +141,7 @@ func DrawText(fnt MinecraftFont, text string, position Vector2D, scale, rotation
 			W: int32(sdl.Roundf(lineH)),
 			H: int32(sdl.Roundf(lineH)),
 		}
-		Device.DrawTexture(fnt.Atlas, src, dst, rotation, color)
+		DrawTextureEx(fnt.Atlas, src, dst, rotation, color)
 
 		lx += float32(fnt.CharWidths[ch]) * scale
 	}
@@ -154,11 +154,7 @@ func LoadFont(storage *sdl.Storage, path string) (MinecraftFont, error) {
 		return MinecraftFont{}, sdl.Error
 	}
 
-	atlas, err := Device.NewTexture(surface)
-	if err != nil {
-		sdl.Log("gfx: LoadFont: failed to load atlas: %s", err.Error())
-		return MinecraftFont{}, err
-	}
+	atlas := Device.NewTexture(surface)
 	const glyphsPerRow = McFontGlyphsPerRow
 	fnt := MinecraftFont{Atlas: atlas, TextHeight: int(atlas.Width / glyphsPerRow)}
 

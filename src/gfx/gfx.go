@@ -52,58 +52,94 @@ func (t Texture) Rect() Rectangle { return Rectangle{W: t.Width, H: t.Height} }
 // Device is the initialized Graphics API.
 var Device GraphicsAPI
 
-// GraphicsAPICreateWindow should initialize everything needed for the API to function.
-func initGraphicsAPI() GraphicsAPI
-func init() {
-	initGraphicsAPI()
-}
+// InitWindow should initialize the whole graphics library.
+// backend implementations must write a GraphicsAPI interface to gfx_Device
+func InitWindow(title string)
 
-type GraphicsAPI interface {
+type GraphicsAPI struct {
 	// Called every time the window pixel size changes.
-	SetupViewport(w, h int32)
+	SetupViewport func(w, h int32)
 	// GetWindow should return the SDL window.
-	GetWindow() *sdl.Window
+	GetWindow func() *sdl.Window
 
 	// NewTexture should upload the image data to the GPU in the most optimized
 	// format usable for the device.
-	NewTexture(s *sdl.Surface) (Texture, error)
+	NewTexture func(s *sdl.Surface) Texture
 	// DestroyTexture will free texture resources.
 	// It is safe to call this with an uninitialized texture.
-	DestroyTexture(Texture)
+	DestroyTexture func(Texture)
 	// UpdateTexture takes in target texture,
 	// a subsection of the texture, and pixels for that subsection.
 	// length of the pixels slice MUST be Rectangle.W * Rectangle*H
-	UpdateTexture(Texture, Rectangle, []Color)
+	UpdateTexture func(Texture, Rectangle, []Color)
 
-	BeginDrawing()
-	Clear(c Color)
-	BeginMode2D()
+	BeginDrawing func()
+	Clear        func(c Color)
 
 	// DrawTexture will blit the texture onto the screen.
 	// rotation is specified in turns.
-	DrawTexture(t Texture, src, dst Rectangle, rot float32, tint Color)
+	DrawTexture func(t Texture, src, dst Rectangle, origin Vector2D, rot float32, tint Color)
 	// DrawTextureTiled will draw the texture tiled.
-	DrawTextureTiled(t Texture, dst Rectangle, tileScale float32, tint Color)
+	DrawTextureTiled func(t Texture, dst Rectangle, tileScale float32, tint Color)
 	// DrawRectangle will draw an axis-aligned rectangle.
-	DrawRectangle(Rectangle, Color)
+	DrawRectangle func(Rectangle, Color)
 
-	EndMode2D()
-	EndDrawing()
+	EndDrawing func()
+}
+
+func DrawTexture(t Texture, dst Rectangle, tint Color) {
+	Device.DrawTexture(t, t.Rect(), dst, Vector2D{}, 0, tint)
+}
+func DrawTextureEx(t Texture, src, dst Rectangle, rotation float32, tint Color) {
+	Device.DrawTexture(t, src, dst, Vector2D{}, rotation, tint)
+}
+func DrawTexturePro(t Texture, src, dst Rectangle, origin Vector2D, rot float32, tint Color) {
+	Device.DrawTexture(t, src, dst, origin, rot, tint)
 }
 
 // LoadTexture loads a texture file from title storage and uploads it to the device.
-func LoadTexture(storage *sdl.Storage, path string) (Texture, error) {
+func LoadTexture(storage *sdl.Storage, path string) Texture {
 	// load the surface in the required format
 	surface := sdl.LoadSurfaceFromStorage(storage, path)
 	defer sdl.DestroySurface(surface)
 	if surface == nil {
 		sdl.Log("gfx: LoadTexture: Failed load surface: %s", sdl.GetErrorMsg())
-		return Texture{}, sdl.Error
+		return Texture{}
 	}
 	// upload it to the gpu
-	t, err := Device.NewTexture(surface)
-	if err != nil {
-		sdl.Log("gfx: LoadTexture: failed to create texture on device: %s", err.Error())
-	}
-	return t, err
+	t := Device.NewTexture(surface)
+	return t
+}
+
+// set fallback for Device.
+func _setupViewport(int32, int32)      { panic("SetupViewport not implemented.") }
+func _getWindow() *sdl.Window          { panic("GetWindow not implemented.") }
+func _newTexture(*sdl.Surface) Texture { panic("NewTexture not implemented.") }
+func _destroyTexture(Texture)          { panic("DestroyTexture not implemented.") }
+func _updateTexture(Texture, Rectangle, []Color) {
+	panic("UpdateTexture not implemented.")
+}
+func _beginDrawing() { panic("BeginDrawing not implemented.") }
+func _clear(Color)   { panic("Clear not implemented.") }
+func _drawTexture(Texture, Rectangle, Rectangle, Vector2D, float32, Color) {
+	panic("DrawTexture not implemented.")
+}
+func _drawTextureTiled(Texture, Rectangle, float32, Color) {
+	panic("DrawTextureTiled not implemented.")
+}
+func _drawRectangle(Rectangle, Color) { panic("DrawRectangle not implemented.") }
+func _endDrawing()                    { panic("EndDrawing not implemented.") }
+
+func init() {
+	Device.SetupViewport = _setupViewport
+	Device.GetWindow = _getWindow
+	Device.NewTexture = _newTexture
+	Device.DestroyTexture = _destroyTexture
+	Device.UpdateTexture = _updateTexture
+	Device.BeginDrawing = _beginDrawing
+	Device.Clear = _clear
+	Device.DrawTexture = _drawTexture
+	Device.DrawTextureTiled = _drawTextureTiled
+	Device.DrawRectangle = _drawRectangle
+	Device.EndDrawing = _endDrawing
 }
