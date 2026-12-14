@@ -9,5 +9,3 @@ static void LogError(bool cond) {
     so_panic("gfx: InitWindow failed.");
   }
 };
-
-static SDL_Window *window = NULL;

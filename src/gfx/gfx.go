@@ -2,60 +2,12 @@ package gfx
 
 import (
 	"mbc/sdl"
-	"solod.dev/so/errors"
 )
 
 //so:embed gfx_extern.h
 var _ string
 
 type Color struct{ R, G, B, A uint8 }
-
-const Tau = 2 * 3.14159265358979323846264338327950288419716939937510582097494459 // https://oeis.org/A000796
-
-// Java edition chat colors
-var (
-	Black       = Color{0, 0, 0, 255}       // §0
-	DarkBlue    = Color{0, 0, 170, 255}     // §1
-	DarkGreen   = Color{0, 170, 0, 255}     // §2
-	DarkAqua    = Color{0, 170, 170, 255}   // §3
-	DarkRed     = Color{170, 0, 0, 255}     // §4
-	DarkPurple  = Color{170, 0, 170, 255}   // §5
-	Gold        = Color{255, 170, 0, 255}   // §6
-	Gray        = Color{170, 170, 170, 255} // §7
-	DarkGray    = Color{85, 85, 85, 255}    // §8
-	Blue        = Color{85, 85, 255, 255}   // §9
-	Green       = Color{85, 255, 85, 255}   // §a
-	Aqua        = Color{85, 255, 255, 255}  // §b
-	Red         = Color{255, 85, 85, 255}   // §c
-	LightPurple = Color{255, 85, 255, 255}  // §d
-	Yellow      = Color{255, 255, 0, 255}   //
-	White       = Color{255, 255, 255, 255} // §f
-)
-
-var (
-	GraphicsDeviceError = errors.New("Device error occurred")
-)
-
-type Vector2D struct {
-	X, Y float32
-}
-
-type Rectangle struct{ X, Y, W, H int32 }
-
-type Texture struct {
-	Width, Height int32
-	ID            int
-}
-
-func (t Texture) Rect() Rectangle { return Rectangle{W: t.Width, H: t.Height} }
-
-// Device is the initialized Graphics API.
-var Device GraphicsAPI
-
-// InitWindow should initialize the whole graphics library.
-// backend implementations must write a GraphicsAPI interface to gfx_Device
-func InitWindow(title string)
-
 type GraphicsAPI struct {
 	// Called every time the window pixel size changes.
 	SetupViewport func(w, h int32)
@@ -86,6 +38,97 @@ type GraphicsAPI struct {
 
 	EndDrawing func()
 }
+
+const Tau = 2 * 3.14159265358979323846264338327950288419716939937510582097494459 // https://oeis.org/A000796
+
+// Java edition chat colors
+var (
+	Black       = Color{0, 0, 0, 255}       // §0
+	DarkBlue    = Color{0, 0, 170, 255}     // §1
+	DarkGreen   = Color{0, 170, 0, 255}     // §2
+	DarkAqua    = Color{0, 170, 170, 255}   // §3
+	DarkRed     = Color{170, 0, 0, 255}     // §4
+	DarkPurple  = Color{170, 0, 170, 255}   // §5
+	Gold        = Color{255, 170, 0, 255}   // §6
+	Gray        = Color{170, 170, 170, 255} // §7
+	DarkGray    = Color{85, 85, 85, 255}    // §8
+	Blue        = Color{85, 85, 255, 255}   // §9
+	Green       = Color{85, 255, 85, 255}   // §a
+	Aqua        = Color{85, 255, 255, 255}  // §b
+	Red         = Color{255, 85, 85, 255}   // §c
+	LightPurple = Color{255, 85, 255, 255}  // §d
+	Yellow      = Color{255, 255, 0, 255}   //
+	White       = Color{255, 255, 255, 255} // §f
+)
+
+type Vector2D struct {
+	X, Y float32
+}
+
+type Rectangle struct{ X, Y, W, H int32 }
+
+type Texture struct {
+	Width, Height int32
+	ID            int
+}
+
+func (t Texture) Rect() Rectangle { return Rectangle{W: t.Width, H: t.Height} }
+
+// Device is the initialized Graphics API.
+var Device GraphicsAPI
+
+var Window *sdl.Window = nil
+
+// HandleEvents reads SDL events.
+// Must be called in main SDL_Event callback.
+func HandleEvents(e *sdl.Event) {
+	switch e.Type {
+	case sdl.EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+		SetupViewport(int32(e.Window.Data1), int32(e.Window.Data2))
+	}
+}
+
+// InitWindow will initialize the window and graphics api.
+//
+// InitWindow must be implemented by backend implementations.
+// see c-src/gfx_backend
+//
+//so:extern gfx_InitWindow
+func InitWindow(title string)
+
+// SetupViewport is called every time the window pixel size changes.
+func SetupViewport(w, h int32) { Device.SetupViewport(w, h) }
+
+// NewTexture uploads the image data to the GPU in the most optimized
+// format usable for the device.
+func NewTexture(s *sdl.Surface) Texture { return Device.NewTexture(s) }
+
+// DestroyTexture frees texture resources.
+// It is safe to call this with an uninitialized texture.
+func DestroyTexture(t Texture) { Device.DestroyTexture(t) }
+
+// UpdateTexture updates a subsection of the texture with the given pixels.
+// The length of pixels MUST be r.W * r.H.
+func UpdateTexture(t Texture, r Rectangle, pixels []Color) {
+	Device.UpdateTexture(t, r, pixels)
+}
+
+// BeginDrawing starts a new frame.
+func BeginDrawing() { Device.BeginDrawing() }
+
+// Clear fills the screen with the given color.
+func Clear(c Color) { Device.Clear(c) }
+
+// DrawTextureTiled draws the texture tiled over dst.
+func DrawTextureTiled(t Texture, dst Rectangle, tileScale float32, tint Color) {
+	Device.DrawTextureTiled(t, dst, tileScale, tint)
+}
+
+// DrawRectangle draws an axis-aligned rectangle.
+func DrawRectangle(r Rectangle, c Color) { Device.DrawRectangle(r, c) }
+
+// EndDrawing finishes the current frame.
+func EndDrawing() { Device.EndDrawing() }
 
 func DrawTexture(t Texture, dst Rectangle, tint Color) {
 	Device.DrawTexture(t, t.Rect(), dst, Vector2D{}, 0, tint)

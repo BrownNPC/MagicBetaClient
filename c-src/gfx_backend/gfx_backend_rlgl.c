@@ -34,10 +34,10 @@ void UpdateTexture(gfx_Texture t, gfx_Rectangle rec, so_Slice pixels) {
 void BeginDrawing() { rlLoadIdentity(); }
 void EndDrawing() {
   rlDrawRenderBatchActive();
-  SDL_GL_SwapWindow(window);
+  SDL_GL_SwapWindow(gfx_Window);
 }
 /* 2D Drawing*/
-void Clear(gfx_Color c) { rlClearColor(c.R, c.G, c.B, c.A); }
+void Clear(gfx_Color c) { rlClearColor(c.R, c.G, c.B, c.A); rlClearScreenBuffers();}
 
 void DrawTexture(gfx_Texture texture, gfx_Rectangle source, gfx_Rectangle dest,
                  gfx_Vector2D origin, float rotation, gfx_Color tint) {
@@ -160,17 +160,18 @@ void DrawRectangle(gfx_Rectangle rec, gfx_Color c) {
   rlEnd();
 }
 
-void InitWindow(const char *title) {
-  window = SDL_CreateWindow(title, 1280, 720, FLAGS | SDL_WINDOW_OPENGL);
-  LogError(window);
+void gfx_InitWindow(const char *title) {
+  gfx_Window = SDL_CreateWindow(title, 1280, 720, FLAGS | SDL_WINDOW_OPENGL);
+  LogError(gfx_Window);
 
-  SDL_GL_CreateContext(window);
+  SDL_GL_CreateContext(gfx_Window);
 
   rlLoadExtensions(SDL_GL_GetProcAddress);
 
   int w, h;
-  LogError(SDL_GetWindowSizeInPixels(window, &w, &h));
+  LogError(SDL_GetWindowSizeInPixels(gfx_Window, &w, &h));
   rlglInit(w, h);
+  SetupViewport(w, h);
 
   gfx_Device.SetupViewport = SetupViewport;
   gfx_Device.NewTexture = NewTexture;
