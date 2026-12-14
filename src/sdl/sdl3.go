@@ -79,13 +79,10 @@ func (s *Surface) GetPixel(x, y int) Color {
 	if x < 0 || y < 0 || x >= int(s.W) || y >= int(s.H) {
 		panic("out of bounds")
 	}
-	base := s.Pixels.(*c.UChar)
-	p := c.PtrAdd(base, y*int(s.Pitch)+x*4)
-
-	return Color{
-		R: *p,
-		G: *(c.PtrAdd(p, 1)),
-		B: *(c.PtrAdd(p, 2)),
-		A: *(c.PtrAdd(p, 3)),
+	col := Color{}
+	if !ReadSurfacePixel(s, c.Int(x), c.Int(y),
+		&col.R, &col.G, &col.B, &col.A) {
+		panic(GetErrorMsg())
 	}
+	return col
 }

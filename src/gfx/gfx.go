@@ -72,6 +72,8 @@ type Vector2D struct {
 	X, Y float32
 }
 
+func V2(x, y float32) Vector2D { return Vector2D{X: x, Y: y} }
+
 type Rectangle struct{ X, Y, W, H int32 }
 
 type Texture struct {
@@ -95,13 +97,20 @@ func HandleEvents(e *sdl.Event) {
 	}
 }
 
+// Init will create a window, initiailize the graphics api,
+// and load the default font.
+func Init(windowTitle string) {
+	initWindow(windowTitle)
+	loadDefaultFont(Device)
+}
+
 // InitWindow will initialize the window and graphics api.
 //
 // InitWindow must be implemented by backend implementations.
 // see c-src/gfx_backend
 //
 //so:extern gfx_InitWindow
-func InitWindow(title string)
+func initWindow(title string)
 
 // SetupViewport is called every time the window pixel size changes.
 func SetupViewport(w, h int32) { Device.SetupViewport(w, h) }

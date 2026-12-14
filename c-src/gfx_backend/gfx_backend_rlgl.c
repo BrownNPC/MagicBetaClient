@@ -1,3 +1,4 @@
+#include "SDL3/SDL_pixels.h"
 #include "gfx/gfx.h"
 #include <SDL3/SDL.h>
 #if defined(SDL_PLATFORM_WINDOWS) || (SDL_PLATFORM_LINUX)
@@ -17,13 +18,14 @@ void SetupViewport(int32_t w, int32_t h) {
 };
 /* Textures */
 gfx_Texture NewTexture(SDL_Surface *s) {
-  if (s->format != SDL_PIXELFORMAT_RGBA8888) {
-    s = SDL_ConvertSurface(s, SDL_PIXELFORMAT_RGBA8888);
+  if (s->format != SDL_PIXELFORMAT_RGBA32) {
+    s = SDL_ConvertSurface(s, SDL_PIXELFORMAT_RGBA32);
   }
   int id = rlLoadTexture(s->pixels, s->w, s->h,
                          RL_PIXELFORMAT_UNCOMPRESSED_R8G8B8A8, 1);
+  gfx_Texture t ={s->w, s->h, id};
   SDL_DestroySurface(s);
-  return (gfx_Texture){s->w, s->h, id};
+  return t;
 };
 void DestroyTexture(gfx_Texture t) { rlUnloadTexture(t.ID); }
 void UpdateTexture(gfx_Texture t, gfx_Rectangle rec, so_Slice pixels) {
@@ -37,7 +39,10 @@ void EndDrawing() {
   SDL_GL_SwapWindow(gfx_Window);
 }
 /* 2D Drawing*/
-void Clear(gfx_Color c) { rlClearColor(c.R, c.G, c.B, c.A); rlClearScreenBuffers();}
+void Clear(gfx_Color c) {
+  rlClearColor(c.R, c.G, c.B, c.A);
+  rlClearScreenBuffers();
+}
 
 void DrawTexture(gfx_Texture texture, gfx_Rectangle source, gfx_Rectangle dest,
                  gfx_Vector2D origin, float rotation, gfx_Color tint) {

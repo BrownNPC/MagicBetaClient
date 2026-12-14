@@ -94,10 +94,25 @@ func Render() {
 		case mu.CommandClip:
 			// MicroUI sends a big ass rectangle to indicate you should close the
 			// scissor.
-			// 
+			//
 			// this code below is safe because SetScissor is designed with this kind of usage
 			// in mind.
 			gfx.Device.SetScissor(c.Bitcast[gfx.Rectangle](cmd.Clip.Rect))
+		case mu.CommandText:
+			txt := cmd.Text
+			char := &txt.Str[0]
+			str := c.String(char)
+
+			var scale float32 = 1
+			gfx.DrawText(gfx.DefaultFont, str,
+				gfx.Vector2D{
+					X: float32(txt.Pos.X),
+					Y: float32(txt.Pos.Y)},
+				scale,
+				0, // rotation
+				c.Bitcast[gfx.Color](txt.Color))
+		case mu.CommandIcon:
+			// ...
 		}
 	}
 }

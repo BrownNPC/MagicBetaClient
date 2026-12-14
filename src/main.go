@@ -21,7 +21,7 @@ type AppState struct {
 var state AppState
 
 func AppInit(appState *any, argc c.Int, argv **c.Char) sdl.AppResult {
-	gfx.InitWindow("MagicBetaClient")
+	gfx.Init("MagicBetaClient")
 
 	return sdl.APP_CONTINUE
 }
@@ -30,6 +30,9 @@ func AppIterate(appState any) sdl.AppResult {
 	gfx.BeginDrawing()
 	gfx.Clear(gfx.White)
 
+	gfx.DrawText(gfx.DefaultFont, "Hello", gfx.V2(100, 100), 2, 0, gfx.Red)
+
+	gui.Render()
 	gfx.EndDrawing()
 	return sdl.APP_CONTINUE
 }
