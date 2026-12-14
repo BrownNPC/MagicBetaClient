@@ -8,6 +8,9 @@ import (
 var _ string
 
 type Color struct{ R, G, B, A uint8 }
+
+var MaxScissor = Rectangle{0, 0, 0x1000000, 0x1000000}
+
 type GraphicsAPI struct {
 	// Called every time the window pixel size changes.
 	SetupViewport func(w, h int32)
@@ -27,6 +30,10 @@ type GraphicsAPI struct {
 
 	BeginDrawing func()
 	Clear        func(c Color)
+
+	// SetScissor sets the scissor size.
+	// MaxScissor is passed to "disable" the scissor
+	SetScissor func(Rectangle)
 
 	// DrawTexture will blit the texture onto the screen.
 	// rotation is specified in turns.
@@ -98,6 +105,9 @@ func InitWindow(title string)
 
 // SetupViewport is called every time the window pixel size changes.
 func SetupViewport(w, h int32) { Device.SetupViewport(w, h) }
+
+func BeginScissor(r Rectangle) { Device.SetScissor(r) }
+func EndScissor()              { Device.SetScissor(MaxScissor) }
 
 // NewTexture uploads the image data to the GPU in the most optimized
 // format usable for the device.
@@ -172,6 +182,7 @@ func _drawTextureTiled(Texture, Rectangle, float32, Color) {
 }
 func _drawRectangle(Rectangle, Color) { panic("DrawRectangle not implemented.") }
 func _endDrawing()                    { panic("EndDrawing not implemented.") }
+func _setScissor(Rectangle)           { panic("SetScissor not implemented.") }
 
 func init() {
 	Device.SetupViewport = _setupViewport
@@ -185,4 +196,5 @@ func init() {
 	Device.DrawTextureTiled = _drawTextureTiled
 	Device.DrawRectangle = _drawRectangle
 	Device.EndDrawing = _endDrawing
+	Device.SetScissor = _setScissor
 }

@@ -1,8 +1,6 @@
 package curl
 
 import (
-	"unsafe"
-
 	"solod.dev/so/c"
 	"solod.dev/so/time"
 )
@@ -117,7 +115,7 @@ func WriteToSocket(curl *CURL, buffer *byte, size int) (int, error) {
 
 		code := curl_easy_send(
 			curl,
-			(*byte)(unsafe.Add(unsafe.Pointer(buffer), total)),
+			c.PtrAdd(buffer, total),
 			size-total,
 			&n,
 		)

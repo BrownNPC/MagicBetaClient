@@ -14,14 +14,21 @@ const (
 	McFormattingPrefix rune = '§'
 )
 
+var (
+	// Only one font is loaded at a time.
+	// LoadFont cycles them.
+	LoadedFont MinecraftFont
+)
+
 type MinecraftFont struct {
 	Atlas      Texture
 	CharWidths [256]uint8
 
 	// read-only: height of text
-	TextHeight int
+	textHeight int
 }
 
+func GetTextHeight(fnt MinecraftFont) int { return fnt.textHeight }
 func GetTextWidth(fnt MinecraftFont, text []rune) int {
 	if len(text) == 0 {
 		return 0
@@ -83,7 +90,7 @@ func DrawText(fnt MinecraftFont, text string, position Vector2D, scale, rotation
 	}
 	runes := []rune(text)
 
-	cs := int32(fnt.TextHeight)
+	cs := int32(fnt.textHeight)
 	lineH := float32(cs) * scale
 
 	lines := 1
@@ -147,6 +154,10 @@ func DrawText(fnt MinecraftFont, text string, position Vector2D, scale, rotation
 	}
 }
 func LoadFont(storage *sdl.Storage, path string) (MinecraftFont, error) {
+	// unload font if necesscary:
+	if LoadedFont.Atlas.ID != 0 {
+		DestroyTexture(LoadedFont.Atlas)
+	}
 	surface := sdl.LoadSurfaceFromStorage(storage, path)
 	defer sdl.DestroySurface(surface)
 	if surface == nil {
@@ -156,7 +167,7 @@ func LoadFont(storage *sdl.Storage, path string) (MinecraftFont, error) {
 
 	atlas := Device.NewTexture(surface)
 	const glyphsPerRow = McFontGlyphsPerRow
-	fnt := MinecraftFont{Atlas: atlas, TextHeight: int(atlas.Width / glyphsPerRow)}
+	fnt := MinecraftFont{Atlas: atlas, textHeight: int(atlas.Width / glyphsPerRow)}
 
 	atlasSize := int(surface.W)
 	glyphSize := atlasSize / glyphsPerRow
@@ -194,5 +205,6 @@ func LoadFont(storage *sdl.Storage, path string) (MinecraftFont, error) {
 
 		fnt.CharWidths[charCode] = uint8(glyphWidth + 2)
 	}
+	LoadedFont = fnt
 	return fnt, nil
 }

@@ -3,6 +3,7 @@ package SDL
 import (
 	"mbc/gfx"
 	_ "mbc/gfx"
+	"mbc/gui"
 	"mbc/sdl"
 
 	"solod.dev/so/c"
@@ -35,6 +36,7 @@ func AppIterate(appState any) sdl.AppResult {
 
 func AppEvent(appState any, e *sdl.Event) sdl.AppResult {
 	gfx.HandleEvents(e)
+	gui.HandleEvents(e)
 
 	switch e.Type {
 	case sdl.EVENT_QUIT:

@@ -264,9 +264,7 @@ func main() {
 	total := len(idx.Objects)
 
 	for i := 0; i < *workers; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for j := range jobs {
 				dest, ok := safeJoin(root, j.name)
 				if !ok {
@@ -291,7 +289,7 @@ func main() {
 				}
 				fmt.Printf("[%d/%d] %s\n", done.Add(1), total, j.name)
 			}
-		}()
+		})
 	}
 	for name, obj := range idx.Objects {
 		jobs <- job{name, obj.Hash}
