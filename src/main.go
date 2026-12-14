@@ -7,15 +7,12 @@ import (
 	"mbc/sdl"
 
 	"solod.dev/so/c"
-	"solod.dev/so/time"
 )
 
 //so:embed sdl/app.h
 var _ string
 
 type AppState struct {
-	window   *sdl.Window
-	lastTime time.Time
 }
 
 var state AppState
