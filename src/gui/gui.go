@@ -10,8 +10,21 @@ import (
 )
 
 var (
-	ctx *mu.Context
+	Ctx       *mu.Context
+	Scale     c.Int = 1
+	UserScale c.Int = 0 // 0 = auto scale
 )
+
+const MinLogicalW, MinLogicalH = 480, 270
+
+func SetScale(w, h c.Int) {
+	s := max(1, min(w/MinLogicalW, h/MinLogicalH))
+	if UserScale > 0 {
+		s = min(UserScale, s) // never exceed what fits
+	}
+	Scale = s
+}
+
 var ButtonMap [256]c.Int
 
 func init_button_map() {
@@ -41,33 +54,40 @@ func init_image_uvs() {
 	imageUVs[ImageButtonFocused] = gfx.Rectangle{X: 0, Y: 46 + 40, W: 200, H: 20}
 
 }
-
+func Begin() { mu.Begin(Ctx) }
 func init() {
-	ctx = mem.Alloc[mu.Context](mem.System)
+	Ctx = mem.Alloc[mu.Context](mem.System)
 
 	init_image_uvs()
 	init_button_map()
 	init_key_map()
 
-	mu.Init(ctx)
-	ctx.TextWidth = text_width
-	ctx.TextHeight = text_height
+	mu.Init(Ctx)
+	Ctx.TextWidth = text_width
+	Ctx.TextHeight = text_height
+	Ctx.Style.Font = gfx.DefaultFont
 }
 
 func HandleEvents(ev *sdl.Event) {
 	switch ev.Type {
+	case sdl.EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+		SetScale(ev.Window.Data1, ev.Window.Data2)
+
 	case sdl.EVENT_MOUSE_MOTION:
 		e := ev.Motion
-		mu.InputMousemove(ctx, c.Int(e.X), c.Int(e.Y))
+		mu.InputMousemove(Ctx,
+			c.Int(e.X)/Scale,
+			c.Int(e.Y)/Scale)
 	case sdl.EVENT_MOUSE_BUTTON_DOWN, sdl.EVENT_MOUSE_BUTTON_UP:
 		e := ev.Button
 		b := ButtonMap[e.Button&0xff]
+		x, y := c.Int(e.X)/Scale, c.Int(e.Y)/Scale
 		if b != 0 {
 			if e.Type == sdl.EVENT_MOUSE_BUTTON_UP {
-				mu.InputMouseup(ctx, c.Int(e.X), c.Int(e.Y), b)
+				mu.InputMouseup(Ctx, x, y, b)
 			}
 			if e.Type == sdl.EVENT_MOUSE_BUTTON_DOWN {
-				mu.InputMousedown(ctx, c.Int(e.X), c.Int(e.Y), b)
+				mu.InputMousedown(Ctx, x, y, b)
 			}
 		}
 	case sdl.EVENT_KEY_UP, sdl.EVENT_KEY_DOWN:
@@ -75,21 +95,28 @@ func HandleEvents(ev *sdl.Event) {
 		k := KeyMap[e.Key&0xff]
 		if k != 0 {
 			if e.Type == sdl.EVENT_KEY_UP {
-				mu.InputKeyup(ctx, k)
+				mu.InputKeyup(Ctx, k)
 			}
 			if e.Type == sdl.EVENT_KEY_DOWN {
-				mu.InputKeydown(ctx, k)
+				mu.InputKeydown(Ctx, k)
 			}
 		}
 	}
 }
-func Render() {
+
+// End renders the GUI onto the screen using gfx library.
+func End() {
+	mu.End(Ctx)
+	render()
+}
+
+func render() {
 	var cmd *mu.Command
-	for mu.NextCommand(ctx, &cmd) != 0 {
-		switch cmd.Type {
+	for mu.NextCommand(Ctx, &cmd) != 0 {
+		switch cmd.Base.Type {
 		case mu.CommandRect:
 			gfx.DrawRectangle(
-				c.Bitcast[gfx.Rectangle](cmd.Rect.Rect),
+				c.Bitcast[gfx.Rectangle](cmd.Rect.Rect.Scale(Scale)),
 				c.Bitcast[gfx.Color](cmd.Rect.Color))
 		case mu.CommandClip:
 			// MicroUI sends a big ass rectangle to indicate you should close the
@@ -97,18 +124,18 @@ func Render() {
 			//
 			// this code below is safe because SetScissor is designed with this kind of usage
 			// in mind.
-			gfx.Device.SetScissor(c.Bitcast[gfx.Rectangle](cmd.Clip.Rect))
+			gfx.Device.SetScissor(c.Bitcast[gfx.Rectangle](cmd.Clip.Rect.Scale(Scale)))
 		case mu.CommandText:
-			txt := cmd.Text
+			txt := &cmd.Text
+			var str string
 			char := &txt.Str[0]
-			str := c.String(char)
+			str = c.String(char)
 
-			var scale float32 = 1
 			gfx.DrawText(gfx.DefaultFont, str,
 				gfx.Vector2D{
-					X: float32(txt.Pos.X),
-					Y: float32(txt.Pos.Y)},
-				scale,
+					X: float32(txt.Pos.X * Scale),
+					Y: float32(txt.Pos.Y * Scale)},
+				float32(Scale),
 				0, // rotation
 				c.Bitcast[gfx.Color](txt.Color))
 		case mu.CommandIcon:

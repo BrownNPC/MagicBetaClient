@@ -1,4 +1,5 @@
 #include "SDL3/SDL_pixels.h"
+#include "SDL3/SDL_stdinc.h"
 #include "gfx/gfx.h"
 #include <SDL3/SDL.h>
 #if defined(SDL_PLATFORM_WINDOWS) || (SDL_PLATFORM_LINUX)
@@ -23,7 +24,7 @@ gfx_Texture NewTexture(SDL_Surface *s) {
   }
   int id = rlLoadTexture(s->pixels, s->w, s->h,
                          RL_PIXELFORMAT_UNCOMPRESSED_R8G8B8A8, 1);
-  gfx_Texture t ={s->w, s->h, id};
+  gfx_Texture t = {s->w, s->h, id};
   SDL_DestroySurface(s);
   return t;
 };
@@ -42,6 +43,28 @@ void EndDrawing() {
 void Clear(gfx_Color c) {
   rlClearColor(c.R, c.G, c.B, c.A);
   rlClearScreenBuffers();
+}
+
+void SetScissor(gfx_Rectangle r) {
+  rlDrawRenderBatchActive(); // flush draws queued under the old scissor
+
+  int fbW, fbH;
+  SDL_GetWindowSizeInPixels(gfx_Window, &fbW, &fbH);
+
+  int x0 = SDL_clamp(r.X, 0, fbW);
+  int y0 = SDL_clamp(r.Y, 0, fbH);
+  int x1 = SDL_clamp(r.X + r.W, 0, fbW);
+  int y1 = SDL_clamp(r.Y + r.H, 0, fbH);
+
+  // Covers the whole target: no scissor needed.
+  if (x0 == 0 && y0 == 0 && x1 >=fbW && y1 >=fbH) {
+    rlDisableScissorTest();
+    return;
+  }
+
+  rlEnableScissorTest();
+  rlScissor(x0, fbH - y1, x1 - x0,
+            y1 - y0); // flip Y to GL's bottom-left origin
 }
 
 void DrawTexture(gfx_Texture texture, gfx_Rectangle source, gfx_Rectangle dest,
@@ -188,6 +211,7 @@ void gfx_InitWindow(const char *title) {
   // gfx_Device.DrawTextureTiled = ... TODO
   gfx_Device.DrawRectangle = DrawRectangle;
   gfx_Device.EndDrawing = EndDrawing;
+  gfx_Device.SetScissor=SetScissor;
 };
 
 #endif

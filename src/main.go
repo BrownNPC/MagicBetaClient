@@ -4,6 +4,7 @@ import (
 	"mbc/gfx"
 	_ "mbc/gfx"
 	"mbc/gui"
+	mu "mbc/gui/microui"
 	"mbc/sdl"
 
 	"solod.dev/so/c"
@@ -29,15 +30,22 @@ func AppIterate(appState any) sdl.AppResult {
 
 	gfx.DrawText(gfx.DefaultFont, "Hello", gfx.V2(100, 100), 2, 0, gfx.Red)
 
-	gui.Render()
+	gui.Begin()
+	{
+		if mu.BeginWindowEx(gui.Ctx, "My Window", mu.NewRect(10, 10, 300, 400), 0) != 0 {
+			if mu.ButtonEx(gui.Ctx, "My Button", 0, mu.OptAligncenter) != 0 {
+				println("Button pressed.")
+			}
+			mu.EndWindow(gui.Ctx)
+		}
+	}
+	gui.End()
+
 	gfx.EndDrawing()
 	return sdl.APP_CONTINUE
 }
 
 func AppEvent(appState any, e *sdl.Event) sdl.AppResult {
-	gfx.HandleEvents(e)
-	gui.HandleEvents(e)
-
 	switch e.Type {
 	case sdl.EVENT_QUIT:
 		return sdl.APP_SUCCESS
@@ -47,6 +55,10 @@ func AppEvent(appState any, e *sdl.Event) sdl.AppResult {
 		sdl.OpenGamepad(added.Which)
 		return sdl.APP_CONTINUE
 	}
+
+	gfx.HandleEvents(e)
+	gui.HandleEvents(e)
+
 	return sdl.APP_CONTINUE
 }
 

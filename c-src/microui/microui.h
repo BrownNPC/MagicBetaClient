@@ -8,7 +8,6 @@
 #ifndef MICROUI_H
 #define MICROUI_H
 
-#define MU_VERSION "2.02"
 
 #define MU_COMMANDLIST_SIZE     (256 * 1024)
 #define MU_ROOTLIST_SIZE        32
@@ -24,11 +23,10 @@
 #define MU_SLIDER_FMT           "%.2f"
 #define MU_MAX_FMT              127
 
-#define mu_stack(T, n)          struct { int idx; T items[n]; }
+#define mu_stack_type(name, T, n)  typedef struct { int idx; T items[n]; } name
 #define mu_min(a, b)            ((a) < (b) ? (a) : (b))
 #define mu_max(a, b)            ((a) > (b) ? (a) : (b))
 #define mu_clamp(x, a, b)       mu_min(b, mu_max(a, x))
-#define mu_stack_type(name, T, n)  typedef struct { int idx; T items[n]; } name
 
 enum {
   MU_CLIP_PART = 1,
@@ -39,9 +37,9 @@ enum {
   MU_COMMAND_JUMP = 1,
   MU_COMMAND_CLIP,
   MU_COMMAND_RECT,
+  MU_COMMAND_IMAGE,
   MU_COMMAND_TEXT,
   MU_COMMAND_ICON,
-  MU_COMMAND_IMAGE,
   MU_COMMAND_MAX
 };
 
@@ -90,7 +88,9 @@ enum {
   MU_OPT_AUTOSIZE     = (1 << 9),
   MU_OPT_POPUP        = (1 << 10),
   MU_OPT_CLOSED       = (1 << 11),
-  MU_OPT_EXPANDED     = (1 << 12)
+  MU_OPT_EXPANDED     = (1 << 12),
+  MU_OPT_ALIGNTOP     = (1 << 13),
+  MU_OPT_ALIGNBOTTOM  = (1 << 14),
 };
 
 enum {
@@ -104,7 +104,9 @@ enum {
   MU_KEY_CTRL         = (1 << 1),
   MU_KEY_ALT          = (1 << 2),
   MU_KEY_BACKSPACE    = (1 << 3),
-  MU_KEY_RETURN       = (1 << 4)
+  MU_KEY_RETURN       = (1 << 4),
+  MU_KEY_RIGHT        = (1 << 5),
+  MU_KEY_LEFT         = (1 << 6),
 };
 
 
@@ -122,19 +124,18 @@ typedef struct { int type, size; } mu_BaseCommand;
 typedef struct { mu_BaseCommand base; void *dst; } mu_JumpCommand;
 typedef struct { mu_BaseCommand base; mu_Rect rect; } mu_ClipCommand;
 typedef struct { mu_BaseCommand base; mu_Rect rect; mu_Color color; } mu_RectCommand;
+typedef struct { mu_BaseCommand base; mu_Rect rect; int id; } mu_ImageCommand;
 typedef struct { mu_BaseCommand base; mu_Font font; mu_Vec2 pos; mu_Color color; char str[1]; } mu_TextCommand;
 typedef struct { mu_BaseCommand base; mu_Rect rect; int id; mu_Color color; } mu_IconCommand;
-typedef struct { mu_BaseCommand base; mu_Rect rect; int id; } mu_ImageCommand;
 
 typedef union {
-  int type;
   mu_BaseCommand base;
   mu_JumpCommand jump;
   mu_ClipCommand clip;
   mu_RectCommand rect;
+  mu_ImageCommand image;
   mu_TextCommand text;
   mu_IconCommand icon;
-  mu_ImageCommand image;
 } mu_Command;
 
 typedef struct {
@@ -172,7 +173,6 @@ typedef struct {
   int thumb_size;
   mu_Color colors[MU_COLOR_MAX];
 } mu_Style;
-
 
 mu_stack_type(mu_CommandStack,   char,          MU_COMMANDLIST_SIZE);
 mu_stack_type(mu_RootStack,      mu_Container*, MU_ROOTLIST_SIZE);
@@ -222,6 +222,8 @@ struct mu_Context {
   int key_down;
   int key_pressed;
   char input_text[32];
+  int  input_text_written;
+  int crc;
 };
 
 
@@ -260,10 +262,10 @@ mu_Command* mu_push_command(mu_Context *ctx, int type, int size);
 int mu_next_command(mu_Context *ctx, mu_Command **cmd);
 void mu_set_clip(mu_Context *ctx, mu_Rect rect);
 void mu_draw_rect(mu_Context *ctx, mu_Rect rect, mu_Color color);
+void mu_draw_image(mu_Context *ctx, mu_Rect rect, int id);
 void mu_draw_box(mu_Context *ctx, mu_Rect rect, mu_Color color);
 void mu_draw_text(mu_Context *ctx, mu_Font font, const char *str, int len, mu_Vec2 pos, mu_Color color);
 void mu_draw_icon(mu_Context *ctx, int id, mu_Rect rect, mu_Color color);
-void mu_draw_image(mu_Context *ctx, mu_Rect rect, int id);
 
 void mu_layout_row(mu_Context *ctx, int items, const int *widths, int height);
 void mu_layout_width(mu_Context *ctx, int width);
@@ -278,23 +280,23 @@ void mu_draw_control_text(mu_Context *ctx, const char *str, mu_Rect rect, int co
 int mu_mouse_over(mu_Context *ctx, mu_Rect rect);
 void mu_update_control(mu_Context *ctx, mu_Id id, mu_Rect rect, int opt);
 
-#define mu_button(ctx, label)             mu_button_ex(ctx, label, 0, MU_OPT_ALIGNCENTER)
-#define mu_textbox(ctx, buf, bufsz)       mu_textbox_ex(ctx, buf, bufsz, 0)
-#define mu_slider(ctx, value, lo, hi)     mu_slider_ex(ctx, value, lo, hi, 0, MU_SLIDER_FMT, MU_OPT_ALIGNCENTER)
-#define mu_number(ctx, value, step)       mu_number_ex(ctx, value, step, MU_SLIDER_FMT, MU_OPT_ALIGNCENTER)
-#define mu_header(ctx, label)             mu_header_ex(ctx, label, 0)
-#define mu_begin_treenode(ctx, label)     mu_begin_treenode_ex(ctx, label, 0)
-#define mu_begin_window(ctx, title, rect) mu_begin_window_ex(ctx, title, rect, 0)
-#define mu_begin_panel(ctx, name)         mu_begin_panel_ex(ctx, name, 0)
+#define mu_button(ctx, label)                mu_button_ex(ctx, label, 0, MU_OPT_ALIGNCENTER)
+#define mu_textbox(ctx, buf, bufsz, index)   mu_textbox_ex(ctx, buf, bufsz, index, 0)
+#define mu_slider(ctx, value, index, lo, hi) mu_slider_ex(ctx, value, index, lo, hi, 0, MU_SLIDER_FMT, MU_OPT_ALIGNCENTER)
+#define mu_number(ctx, value, index, step)   mu_number_ex(ctx, value, index, step, MU_SLIDER_FMT, MU_OPT_ALIGNCENTER)
+#define mu_header(ctx, label)                mu_header_ex(ctx, label, 0)
+#define mu_begin_treenode(ctx, label)        mu_begin_treenode_ex(ctx, label, 0)
+#define mu_begin_window(ctx, title, rect)    mu_begin_window_ex(ctx, title, rect, 0)
+#define mu_begin_panel(ctx, name)            mu_begin_panel_ex(ctx, name, 0)
 
 void mu_text(mu_Context *ctx, const char *text);
 void mu_label(mu_Context *ctx, const char *text);
 int mu_button_ex(mu_Context *ctx, const char *label, int icon, int opt);
 int mu_checkbox(mu_Context *ctx, const char *label, int *state);
-int mu_textbox_raw(mu_Context *ctx, char *buf, int bufsz, mu_Id id, mu_Rect r, int opt);
-int mu_textbox_ex(mu_Context *ctx, char *buf, int bufsz, int opt);
-int mu_slider_ex(mu_Context *ctx, mu_Real *value, mu_Real low, mu_Real high, mu_Real step, const char *fmt, int opt);
-int mu_number_ex(mu_Context *ctx, mu_Real *value, mu_Real step, const char *fmt, int opt);
+int mu_textbox_raw(mu_Context *ctx, char *buf, int bufsz, int *index, mu_Id id, mu_Rect r, int opt);
+int mu_textbox_ex(mu_Context *ctx, char *buf, int bufsz, int *index, int opt);
+int mu_slider_ex(mu_Context *ctx, mu_Real *value, int *index, mu_Real low, mu_Real high, mu_Real step, const char *fmt, int opt);
+int mu_number_ex(mu_Context *ctx, mu_Real *value, int *index, mu_Real step, const char *fmt, int opt);
 int mu_header_ex(mu_Context *ctx, const char *label, int opt);
 int mu_begin_treenode_ex(mu_Context *ctx, const char *label, int opt);
 void mu_end_treenode(mu_Context *ctx);

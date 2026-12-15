@@ -43,6 +43,8 @@ type Context struct {
 	KeyDown c.Int `c:"key_down"`
 	KeyPressed c.Int `c:"key_pressed"`
 	InputText [32]c.Char `c:"input_text"`
+	InputTextWritten c.Int `c:"input_text_written"`
+	Crc c.Int `c:"crc"`
 }
 
 //so:extern mu_Rect
@@ -94,14 +96,13 @@ type Container struct {
 
 //so:extern mu_Command
 type Command struct {
-	Type c.Int `c:"type"`
 	Base BaseCommand `c:"base"`
 	Jump JumpCommand `c:"jump"`
 	Clip ClipCommand `c:"clip"`
 	Rect RectCommand `c:"rect"`
+	Image ImageCommand `c:"image"`
 	Text TextCommand `c:"text"`
 	Icon IconCommand `c:"icon"`
-	Image ImageCommand `c:"image"`
 }
 
 //so:extern mu_BaseCommand
@@ -129,6 +130,13 @@ type RectCommand struct {
 	Color Color `c:"color"`
 }
 
+//so:extern mu_ImageCommand
+type ImageCommand struct {
+	Base BaseCommand `c:"base"`
+	Rect Rect `c:"rect"`
+	Id c.Int `c:"id"`
+}
+
 //so:extern mu_TextCommand
 type TextCommand struct {
 	Base BaseCommand `c:"base"`
@@ -144,13 +152,6 @@ type IconCommand struct {
 	Rect Rect `c:"rect"`
 	Id c.Int `c:"id"`
 	Color Color `c:"color"`
-}
-
-//so:extern mu_ImageCommand
-type ImageCommand struct {
-	Base BaseCommand `c:"base"`
-	Rect Rect `c:"rect"`
-	Id c.Int `c:"id"`
 }
 
 //so:extern mu_CommandStack
@@ -225,14 +226,14 @@ const CommandClip = 2
 //so:extern MU_COMMAND_RECT
 const CommandRect = 3
 
+//so:extern MU_COMMAND_IMAGE
+const CommandImage = 4
+
 //so:extern MU_COMMAND_TEXT
-const CommandText = 4
+const CommandText = 5
 
 //so:extern MU_COMMAND_ICON
-const CommandIcon = 5
-
-//so:extern MU_COMMAND_IMAGE
-const CommandImage = 6
+const CommandIcon = 6
 
 //so:extern MU_COMMAND_MAX
 const CommandMax = 7
@@ -345,6 +346,12 @@ const OptClosed = 2048
 //so:extern MU_OPT_EXPANDED
 const OptExpanded = 4096
 
+//so:extern MU_OPT_ALIGNTOP
+const OptAligntop = 8192
+
+//so:extern MU_OPT_ALIGNBOTTOM
+const OptAlignbottom = 16384
+
 //so:extern MU_MOUSE_LEFT
 const MouseLeft = 1
 
@@ -368,6 +375,12 @@ const KeyBackspace = 8
 
 //so:extern MU_KEY_RETURN
 const KeyReturn = 16
+
+//so:extern MU_KEY_RIGHT
+const KeyRight = 32
+
+//so:extern MU_KEY_LEFT
+const KeyLeft = 64
 
 //so:extern MICROUI_H
 const MicrouiH = 0
@@ -410,9 +423,6 @@ var RealFmt *c.ConstChar // "%.3g"
 
 //so:extern MU_SLIDER_FMT
 var SliderFmt *c.ConstChar // "%.2f"
-
-//so:extern MU_VERSION
-var Version *c.ConstChar // "2.02"
 
 //so:extern mu_vec2
 func NewVec2(x c.Int, y c.Int) Vec2
@@ -507,6 +517,9 @@ func SetClip(ctx *Context, rect Rect)
 //so:extern mu_draw_rect
 func DrawRect(ctx *Context, rect Rect, color Color)
 
+//so:extern mu_draw_image
+func DrawImage(ctx *Context, rect Rect, id c.Int)
+
 //so:extern mu_draw_box
 func DrawBox(ctx *Context, rect Rect, color Color)
 
@@ -515,9 +528,6 @@ func DrawText(ctx *Context, font any, str string, len c.Int, pos Vec2, color Col
 
 //so:extern mu_draw_icon
 func DrawIcon(ctx *Context, id c.Int, rect Rect, color Color)
-
-//so:extern mu_draw_image
-func DrawImage(ctx *Context, rect Rect, id c.Int)
 
 //so:extern mu_layout_row
 func LayoutRow(ctx *Context, items c.Int, widths *c.Int, height c.Int)
@@ -565,16 +575,16 @@ func ButtonEx(ctx *Context, label string, icon c.Int, opt c.Int) c.Int
 func Checkbox(ctx *Context, label string, state *c.Int) c.Int
 
 //so:extern mu_textbox_raw
-func TextboxRaw(ctx *Context, buf *c.Char, bufsz c.Int, id c.UInt, r Rect, opt c.Int) c.Int
+func TextboxRaw(ctx *Context, buf *c.Char, bufsz c.Int, index *c.Int, id c.UInt, r Rect, opt c.Int) c.Int
 
 //so:extern mu_textbox_ex
-func TextboxEx(ctx *Context, buf *c.Char, bufsz c.Int, opt c.Int) c.Int
+func TextboxEx(ctx *Context, buf *c.Char, bufsz c.Int, index *c.Int, opt c.Int) c.Int
 
 //so:extern mu_slider_ex
-func SliderEx(ctx *Context, value *float32, low float32, high float32, step float32, fmt string, opt c.Int) c.Int
+func SliderEx(ctx *Context, value *float32, index *c.Int, low float32, high float32, step float32, fmt string, opt c.Int) c.Int
 
 //so:extern mu_number_ex
-func NumberEx(ctx *Context, value *float32, step float32, fmt string, opt c.Int) c.Int
+func NumberEx(ctx *Context, value *float32, index *c.Int, step float32, fmt string, opt c.Int) c.Int
 
 //so:extern mu_header_ex
 func HeaderEx(ctx *Context, label string, opt c.Int) c.Int
