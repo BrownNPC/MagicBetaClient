@@ -13,6 +13,20 @@ option(USE_VENDORED_SDL3 "Use vendored SDL3" ON)
 option(USE_VENDORED_MIXER "Use vendored SDL_Mixer" ON)
 option(SANITIZE "Use ASAN, UBSAN, LEAKSAN" OFF)
 option(ENABLE_LTO "Link-time optimization (slow link)" OFF)
+option(TRACY_ENABLE "Enable Tracy profiler integration" OFF)
+
+if (TRACY_ENABLE)
+  enable_language(CXX)
+  include(FetchContent)
+  FetchContent_Declare(
+    tracy
+    GIT_REPOSITORY https://github.com/wolfpld/tracy.git
+    GIT_TAG v0.11.1
+    GIT_SHALLOW TRUE
+    GIT_PROGRESS TRUE
+  )
+  FetchContent_MakeAvailable(tracy)
+endif()
 
 
 # disable formats we don't use to make the build faster and smaller. Also some of these don't work on all platforms so you'll need to do some experimentation.
@@ -108,6 +122,11 @@ target_link_libraries(${PROJECT_NAME} PRIVATE
     m
     atomic
 )
+
+if (TRACY_ENABLE)
+  target_link_libraries(${PROJECT_NAME} PRIVATE Tracy::TracyClient)
+  target_compile_definitions(${PROJECT_NAME} PRIVATE TRACY_ENABLE)
+endif()
 
 # This is safe to set on all platforms. Otherwise your SDL app will
 #  have a terminal window pop up with it on Windows.

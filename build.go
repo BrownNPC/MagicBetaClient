@@ -23,6 +23,7 @@ var (
 	Sanitize    = flag.Bool("sanitize", false, "ASAN + UBSAN")
 	Ccache      = flag.Bool("ccache", false, "use ccache")
 	LTO         = flag.Bool("lto", false, "enable LTO (release only, slow link)")
+	Tracy       = flag.Bool("tracy", false, "enable Tracy profiler")
 	Reconfigure = flag.Bool("reconfigure", false, "force a CMake configure")
 	Run         = flag.Bool("run", false, "Also run the built binary.")
 )
@@ -67,6 +68,9 @@ func main() {
 	if *LTO {
 		buildDir += "-lto"
 	}
+	if *Tracy {
+		buildDir += "-tracy"
+	}
 
 	// 3. Configure only when needed.
 	if _, err := os.Stat(filepath.Join(buildDir, "CMakeCache.txt")); err != nil || *Reconfigure {
@@ -87,6 +91,9 @@ func main() {
 		}
 		if *LTO {
 			args = append(args, "-DENABLE_LTO=ON")
+		}
+		if *Tracy {
+			args = append(args, "-DTRACY_ENABLE=ON")
 		}
 		if !Command(cfg.cmake, args...) {
 			os.Exit(1)
