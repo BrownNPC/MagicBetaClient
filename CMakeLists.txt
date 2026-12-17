@@ -70,6 +70,13 @@ endif()
 
 target_include_directories(${PROJECT_NAME} PUBLIC ./transpiled/ ./c-src/)
 
+# Tracy is referenced by generated/C code (tracy/TracyC.h). When Tracy is
+# disabled we provide a tiny no-op stub so builds don't require the Tracy
+# sources; when enabled the real headers come from Tracy::TracyClient.
+if (NOT TRACY_ENABLE)
+  target_include_directories(${PROJECT_NAME} PUBLIC ./c-src/tracy_stub)
+endif()
+
 if (SANITIZE)
    target_compile_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
    target_link_options(${PROJECT_NAME} PRIVATE -fsanitize=address,undefined)
