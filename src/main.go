@@ -7,6 +7,7 @@ import (
 	mu "mbc/gui/microui"
 	"mbc/sdl"
 
+	_ "mbc/dbg"
 	"solod.dev/so/c"
 )
 
@@ -29,7 +30,7 @@ func AppIterate(appState any) sdl.AppResult {
 	gfx.Clear(gfx.White)
 
 	gfx.DrawText(gfx.DefaultFont, "Hello", gfx.V2(100, 100), 2, 0, gfx.Red)
-
+	c.Raw(`TracyCZoneN(ctx,"Imgui",1);`)
 	gui.Begin()
 	{
 		if mu.BeginWindowEx(gui.Ctx, "My Window", mu.NewRect(10, 10, 300, 400), 0) != 0 {
@@ -40,6 +41,7 @@ func AppIterate(appState any) sdl.AppResult {
 		}
 	}
 	gui.End()
+	c.Raw("TracyCZoneEnd(ctx);")
 
 	gfx.EndDrawing()
 	return sdl.APP_CONTINUE

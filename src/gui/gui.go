@@ -1,6 +1,7 @@
 package gui
 
 import (
+	_ "mbc/dbg"
 	"mbc/gfx"
 	mu "mbc/gui/microui"
 	"mbc/sdl"
@@ -111,6 +112,8 @@ func End() {
 }
 
 func render() {
+	c.Raw(`TracyCZoneN(ctx,"gui.render",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	var cmd *mu.Command
 	for mu.NextCommand(Ctx, &cmd) != 0 {
 		switch cmd.Base.Type {
@@ -155,6 +158,8 @@ const (
 
 // wrap gfx.Font.TextWidth
 func text_width(font any, str *c.ConstChar, len c.Int) c.Int {
+	c.Raw(`TracyCZoneN(ctx,"gui.text_width",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	fnt := font.(*gfx.MinecraftFont)
 	var s string
 	if len == -1 {

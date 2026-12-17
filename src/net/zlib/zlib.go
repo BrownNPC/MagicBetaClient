@@ -1,6 +1,11 @@
 package zlib
 
-import "solod.dev/so/errors"
+import (
+	_ "mbc/dbg"
+
+	"solod.dev/so/c"
+	"solod.dev/so/errors"
+)
 
 //so:include "miniz/miniz.h"
 
@@ -11,6 +16,8 @@ var TinflDecompressFailed = errors.New("Decompress failed")
 
 // decompressed buffer must have enough space to hold the decompressed data.
 func DecompressData(compressed []byte, decompressed []byte) (int, error) {
+	c.Raw(`TracyCZoneN(ctx,"zlib.DecompressData",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	n := tinfl_decompress_mem_to_mem(
 		&decompressed[0], len(decompressed),
 		&compressed[0], len(compressed),

@@ -4,6 +4,7 @@ package sdl
 //so:include <SDL3/SDL.h>
 
 import (
+	_ "mbc/dbg"
 	"unsafe"
 
 	"solod.dev/so/c"
@@ -46,6 +47,8 @@ func IOFromByteSlice(buf []byte) *IOStream {
 // LoadSurface loads an image into an SDL surface.
 // returned surface must still be destroyed with sdl.DestroySurface
 func LoadSurfaceFromStorage(storage *Storage, path string) *Surface {
+	c.Raw(`TracyCZoneN(ctx,"LoadSurfaceFromStorage",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	size, ok := storage.GetFileSize(path)
 	if !ok {
 		return nil

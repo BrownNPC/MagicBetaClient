@@ -1,7 +1,10 @@
 package gfx
 
 import (
+	_ "mbc/dbg"
 	"mbc/sdl"
+
+	"solod.dev/so/c"
 )
 
 //so:embed gfx_extern.h
@@ -100,6 +103,8 @@ func HandleEvents(e *sdl.Event) {
 // Init will create a window, initiailize the graphics api,
 // and load the default font.
 func Init(windowTitle string) {
+	c.Raw(`TracyCZoneN(ctx,"gfx.Init",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	initWindow(windowTitle)
 	loadDefaultFont(Device)
 }
@@ -129,6 +134,8 @@ func DestroyTexture(t Texture) { Device.DestroyTexture(t) }
 // UpdateTexture updates a subsection of the texture with the given pixels.
 // The length of pixels MUST be r.W * r.H.
 func UpdateTexture(t Texture, r Rectangle, pixels []Color) {
+	c.Raw(`TracyCZoneN(ctx,"gfx.UpdateTexture",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	Device.UpdateTexture(t, r, pixels)
 }
 
@@ -140,6 +147,8 @@ func Clear(c Color) { Device.Clear(c) }
 
 // DrawTextureTiled draws the texture tiled over dst.
 func DrawTextureTiled(t Texture, dst Rectangle, tileScale float32, tint Color) {
+	c.Raw(`TracyCZoneN(ctx,"gfx.DrawTextureTiled",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	Device.DrawTextureTiled(t, dst, tileScale, tint)
 }
 
@@ -161,6 +170,8 @@ func DrawTexturePro(t Texture, src, dst Rectangle, origin Vector2D, rot float32,
 
 // LoadTexture loads a texture file from title storage and uploads it to the device.
 func LoadTexture(storage *sdl.Storage, path string) Texture {
+	c.Raw(`TracyCZoneN(ctx,"gfx.LoadTexture",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	// load the surface in the required format
 	surface := sdl.LoadSurfaceFromStorage(storage, path)
 	defer sdl.DestroySurface(surface)

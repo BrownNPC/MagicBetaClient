@@ -1,9 +1,11 @@
 package net
 
 import (
+	_ "mbc/dbg"
 	"mbc/net/curl"
 	"unsafe"
 
+	"solod.dev/so/c"
 	"solod.dev/so/errors"
 )
 
@@ -12,6 +14,8 @@ var ErrConnectionClosed = errors.New("Connection closed.")
 // Read can return (0,nil) if there is nothing to be read.
 // Read never blocks.
 func (conn *Conn) Read(b []byte) (int, error) {
+	c.Raw(`TracyCZoneN(ctx,"Conn.Read",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	if conn.closed { // already errored.
 		return 0, conn.err
 	}
@@ -32,6 +36,8 @@ func (conn *Conn) Read(b []byte) (int, error) {
 
 // Write blocks until all bytes from the buffer have been written.
 func (conn *Conn) Write(b []byte) (int, error) {
+	c.Raw(`TracyCZoneN(ctx,"Conn.Write",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	if conn.closed { // already errored.
 		return 0, conn.err
 	}

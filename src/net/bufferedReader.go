@@ -2,6 +2,9 @@ package net
 
 // copied the implementation here to set maxConsecutiveReads to 0.
 import (
+	_ "mbc/dbg"
+
+	"solod.dev/so/c"
 	"solod.dev/so/errors"
 	"solod.dev/so/io"
 	"solod.dev/so/math"
@@ -88,6 +91,8 @@ var errNegativeRead = errors.New("bufio: reader returned negative count from Rea
 
 // fill reads a new chunk into the buffer.
 func (b *BufferedReader) fill() {
+	c.Raw(`TracyCZoneN(ctx,"BufferedReader.fill",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	// Slide existing data to beginning.
 	if b.r > 0 {
 		copy(b.buf, b.buf[b.r:b.w])

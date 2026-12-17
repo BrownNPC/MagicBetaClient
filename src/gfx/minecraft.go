@@ -2,7 +2,9 @@
 package gfx
 
 import (
+	_ "mbc/dbg"
 	"mbc/sdl"
+	"solod.dev/so/c"
 )
 
 const (
@@ -21,6 +23,8 @@ var (
 
 // loadDefaultFont requires GraphicsAPI to be initialzied.
 func loadDefaultFont(device GraphicsAPI) {
+	c.Raw(`TracyCZoneN(ctx,"loadDefaultFont",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	_ = device // we take in a device to signal to the programmer that this requires the api to be initialized.
 
 	surface := sdl.CreateSurfaceFrom(fontW, fontH, sdl.PIXELFORMAT_INDEX1MSB, &fontBits[0], fontPitch)
@@ -64,6 +68,8 @@ func (f MinecraftFont) Unload() {
 
 func GetTextHeight(fnt MinecraftFont) int { return fnt.textHeight }
 func GetTextWidth(fnt MinecraftFont, text []rune) int {
+	c.Raw(`TracyCZoneN(ctx,"GetTextWidth",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	if len(text) == 0 {
 		return 0
 	}
@@ -121,6 +127,8 @@ func (color Color) Darken() Color {
 // rotation is in turns, clockwise. Device.DrawTexture must rotate about dst's
 // top-left corner.
 func DrawText(fnt MinecraftFont, text string, position Vector2D, scale, rotation float32, tint Color) {
+	c.Raw(`TracyCZoneN(ctx,"DrawText",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	if len(text) == 0 {
 		return
 	}
@@ -190,6 +198,8 @@ func DrawText(fnt MinecraftFont, text string, position Vector2D, scale, rotation
 	}
 }
 func LoadFontFromSurface(surface *sdl.Surface) (MinecraftFont, error) {
+	c.Raw(`TracyCZoneN(ctx,"LoadFontFromSurface",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	atlas := Device.NewTexture(surface)
 	const glyphsPerRow = McFontGlyphsPerRow
 	fnt := MinecraftFont{Atlas: atlas, textHeight: int(atlas.Width / glyphsPerRow)}
@@ -236,6 +246,8 @@ func LoadFontFromSurface(surface *sdl.Surface) (MinecraftFont, error) {
 
 // LoadFont will unload the currently loaded font and load a new one.
 func LoadFont(storage *sdl.Storage, path string) (MinecraftFont, error) {
+	c.Raw(`TracyCZoneN(ctx,"LoadFont",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	surface := sdl.LoadSurfaceFromStorage(storage, path)
 	defer sdl.DestroySurface(surface)
 	if surface == nil {

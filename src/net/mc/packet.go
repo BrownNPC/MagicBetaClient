@@ -1,9 +1,11 @@
 package mc
 
 import (
+	_ "mbc/dbg"
 	"mbc/net"
 	"mbc/net/zlib"
 
+	"solod.dev/so/c"
 	"solod.dev/so/io"
 	"solod.dev/so/mem"
 	"solod.dev/so/slices"
@@ -1437,21 +1439,23 @@ func readNibble(data []byte, i int) uint8 {
 }
 
 // Process clientbound chunk data.
-func (d *DecompressedChunkData) ProcessChunkData(c *ClientboundChunk) error {
-	if c == nil {
+func (d *DecompressedChunkData) ProcessChunkData(chunk *ClientboundChunk) error {
+	c.Raw(`TracyCZoneN(ctx,"mc.ProcessChunkData",1);`)
+	defer c.Raw(`TracyCZoneEnd(ctx);`)
+	if chunk == nil {
 		panic("chunk passed in is nil")
 	}
 	// Decompress chunk data
-	n, err := zlib.DecompressData(c.CompressedData, chunkDataDecompressBuffer[:])
+	n, err := zlib.DecompressData(chunk.CompressedData, chunkDataDecompressBuffer[:])
 	if err != nil {
 		return err
 	}
 	uncompressed := chunkDataDecompressBuffer[:n]
 
 	// Reference: https://github.com/OfficialPixelBrush/BetrockPlusPlus/blob/7e18479c055a9d7b43871d00b7026944053b2faf/src/bpp_server/chunk_IO/chunk_serializer.h#L15
-	width := int(c.Width) + 1
-	height := int(c.Height) + 1
-	length := int(c.Length) + 1
+	width := int(chunk.Width) + 1
+	height := int(chunk.Height) + 1
+	length := int(chunk.Length) + 1
 
 	blocks := width * height * length
 	nibbles := (blocks + 1) / 2
@@ -1464,9 +1468,9 @@ func (d *DecompressedChunkData) ProcessChunkData(c *ClientboundChunk) error {
 	// WIKI: https://pixelbrush.dev/beta-wiki/worlds/chunk#block-ordering
 	// Blocks are stored as vertical columns (Y-Axis).
 	// We iterate up to width/length/height to safely support partial chunk updates.
-	startX := int(c.X & 15)
-	startY := int(c.Y & 127)
-	startZ := int(c.Z & 15)
+	startX := int(chunk.X & 15)
+	startY := int(chunk.Y & 127)
+	startZ := int(chunk.Z & 15)
 	for x := range width {
 		for z := range length {
 			for y := range height {
