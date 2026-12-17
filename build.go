@@ -17,13 +17,14 @@ const (
 )
 
 var (
-	Target     = flag.String("target", "native", "psp | psp-vendored | native | native-vendored")
-	Release    = flag.Bool("release", false, "release build")
-	Ninja      = flag.Bool("ninja", false, "use ninja")
-	Sanitize   = flag.Bool("sanitize", false, "ASAN + UBSAN")
-	Ccache     = flag.Bool("ccache", false, "use ccache")
-	LTO        = flag.Bool("lto", false, "enable LTO (release only, slow link)")
+	Target      = flag.String("target", "native", "psp | psp-vendored | native | native-vendored")
+	Release     = flag.Bool("release", false, "release build")
+	Ninja       = flag.Bool("ninja", false, "use ninja")
+	Sanitize    = flag.Bool("sanitize", false, "ASAN + UBSAN")
+	Ccache      = flag.Bool("ccache", false, "use ccache")
+	LTO         = flag.Bool("lto", false, "enable LTO (release only, slow link)")
 	Reconfigure = flag.Bool("reconfigure", false, "force a CMake configure")
+	Run         = flag.Bool("run", false, "Also run the built binary.")
 )
 
 type targetCfg struct{ cmake, sdl, mixer string }
@@ -94,6 +95,9 @@ func main() {
 
 	if !Command("cmake", "--build", buildDir, "--parallel") {
 		os.Exit(1)
+	}
+	if *Run {
+		Command(filepath.Join(buildDir, "MagicBetaClient"))
 	}
 }
 
