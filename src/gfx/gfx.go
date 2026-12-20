@@ -41,8 +41,6 @@ type GraphicsAPI struct {
 	// DrawTexture will blit the texture onto the screen.
 	// rotation is specified in turns.
 	DrawTexture func(t Texture, src, dst Rectangle, origin Vector2D, rot float32, tint Color)
-	// DrawTextureTiled will draw the texture tiled.
-	DrawTextureTiled func(t Texture, dst Rectangle, tileScale float32, tint Color)
 	// DrawRectangle will draw an axis-aligned rectangle.
 	DrawRectangle func(Rectangle, Color)
 
@@ -154,10 +152,40 @@ func BeginDrawing() { Device.BeginDrawing() }
 func Clear(c Color) { Device.Clear(c) }
 
 // DrawTextureTiled draws the texture tiled over dst.
-func DrawTextureTiled(t Texture, dst Rectangle, tileScale float32, tint Color) {
+func DrawTextureTiled(texture Texture, dest Rectangle, scale int32, tint Color) {
 	c.Raw(`TracyCZoneN(ctx,"gfx.DrawTextureTiled",1);`)
 	defer c.Raw(`TracyCZoneEnd(ctx);`)
-	Device.DrawTextureTiled(t, dst, tileScale, tint)
+
+	source := texture.Rect()
+
+	if texture.ID <= 0 || scale <= 0 || source.W == 0 || source.H == 0 {
+		return
+	}
+
+	tileW := source.W * scale
+	tileH := source.H * scale
+
+	for dy := int32(0); dy < dest.H; dy += tileH {
+		h := min(tileH, dest.H-dy) // clip last row
+
+		for dx := int32(0); dx < dest.W; dx += tileW {
+			w := min(tileW, dest.W-dx) // clip last column
+
+			// Multiply first, then divide, so we don't truncate to 0.
+			src := Rectangle{
+				X: source.X,
+				Y: source.Y,
+				W: w * source.W / tileW,
+				H: h * source.H / tileH,
+			}
+			if src.W == 0 || src.H == 0 {
+				continue // less than one source texel left
+			}
+
+			dst := Rectangle{X: dest.X + dx, Y: dest.Y + dy, W: w, H: h}
+			DrawTexturePro(texture, src, dst, Vector2D{}, 0, tint)
+		}
+	}
 }
 
 // DrawRectangle draws an axis-aligned rectangle.
@@ -189,6 +217,7 @@ func LoadTexture(storage *sdl.Storage, path string) Texture {
 	}
 	// upload it to the gpu
 	t := Device.NewTexture(surface)
+	sdl.Log("gfx: LoadedTexture: W=%d,H=%d,ID=%d", t.Width, t.Height, t.ID)
 	return t
 }
 
@@ -205,9 +234,6 @@ func _clear(Color)   { panic("Clear not implemented.") }
 func _drawTexture(Texture, Rectangle, Rectangle, Vector2D, float32, Color) {
 	panic("DrawTexture not implemented.")
 }
-func _drawTextureTiled(Texture, Rectangle, float32, Color) {
-	panic("DrawTextureTiled not implemented.")
-}
 func _drawRectangle(Rectangle, Color) { panic("DrawRectangle not implemented.") }
 func _endDrawing()                    { panic("EndDrawing not implemented.") }
 func _setScissor(Rectangle)           { panic("SetScissor not implemented.") }
@@ -221,7 +247,6 @@ func init() {
 	Device.BeginDrawing = _beginDrawing
 	Device.Clear = _clear
 	Device.DrawTexture = _drawTexture
-	Device.DrawTextureTiled = _drawTextureTiled
 	Device.DrawRectangle = _drawRectangle
 	Device.EndDrawing = _endDrawing
 	Device.SetScissor = _setScissor

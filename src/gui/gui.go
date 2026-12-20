@@ -1,12 +1,14 @@
 package gui
 
 import (
+	"mbc/asset"
 	_ "mbc/dbg"
 	"mbc/gfx"
 	mu "mbc/gui/microui"
 	"mbc/sdl"
 
 	"solod.dev/so/c"
+	"solod.dev/so/fmt"
 	"solod.dev/so/mem"
 )
 
@@ -118,17 +120,15 @@ func HandleEvents(ev *sdl.Event) {
 func Begin() c.Int {
 	mu.Begin(Ctx)
 
-	var w, h c.Int
-	sdl.GetWindowSizeInPixels(gfx.Window, &w, &h)
 	rootFlags := mu.OptNotitle | mu.OptNoclose | mu.OptNoresize | mu.OptNointeract
 	container := mu.GetContainer(Ctx, "RootWindow")
 	if container != nil {
-		container.Rect = mu.NewRect(0, 0, w, h)
+		container.Rect = mu.NewRect(0, 0, c.Int(gfx.Screen.W), c.Int(gfx.Screen.H))
 	}
 
 	prev := *Ctx.Style
 	Ctx.Style.Colors[mu.ColorWindowbg] = mu.NewColor(0, 0, 0, 0)
-	res := mu.BeginWindowEx(Ctx, "RootWindow", mu.NewRect(0, 0, w, h), c.Int(rootFlags))
+	res := mu.BeginWindowEx(Ctx, "RootWindow", mu.NewRect(0, 0, c.Int(gfx.Screen.W), c.Int(gfx.Screen.H)), c.Int(rootFlags))
 	*Ctx.Style = prev
 
 	return res
@@ -174,6 +174,18 @@ func render() {
 				c.Bitcast[gfx.Color](txt.Color))
 		case mu.CommandIcon:
 			// ...
+		case mu.CommandImageTiled:
+			rect := cmd.Tiles.Rect
+			dest := gfx.NewRectangle(rect.X, rect.Y, rect.W, rect.H)
+			gfx.DrawTextureTiled(
+				asset.GetTexture(asset.Gui_background),
+				dest,
+				int32(cmd.Tiles.TileScale*Scale),
+				c.Bitcast[gfx.Color](cmd.Tiles.Tint),
+			)
+			var buf [1024]byte
+			txt := fmt.Sprintf(buf[:], "%d,%d,%d,%d", dest.X, dest.Y, dest.W, dest.H)
+			gfx.DrawText(gfx.DefaultFont, txt, gfx.Vector2D{}, 2, 0, gfx.Yellow)
 		}
 	}
 }
@@ -184,6 +196,8 @@ const (
 	ImageButtonFocused
 	ImageButtonDisabled
 
+	// DirtBackground
+	ImageGuiDirtBackground
 	maxImages
 )
 

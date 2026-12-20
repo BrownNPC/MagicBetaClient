@@ -32,6 +32,18 @@ var jarDirs = []string{
 	"mob/", "terrain/", "font/", "title/", "lang/",
 }
 
+// Legacy sound folders to skip; only newsound/ is kept.
+var skipAssetPrefixes = []string{"sound/", "sound3/"}
+
+func wantedAsset(name string) bool {
+	for _, p := range skipAssetPrefixes {
+		if strings.HasPrefix(name, p) {
+			return false
+		}
+	}
+	return true
+}
+
 type versionManifest struct {
 	Versions []struct {
 		ID  string `json:"id"`
@@ -256,12 +268,18 @@ func main() {
 	}
 	fmt.Printf("EXTRACTED %d files from client.jar\n", n)
 
-	// 5. sound/music assets under their original paths
+	// 5. sound/music assets under their original paths (sound/ and sound3/ skipped)
 	type job struct{ name, hash string }
 	jobs := make(chan job)
 	var done, failed atomic.Int64
 	var wg sync.WaitGroup
-	total := len(idx.Objects)
+
+	total := 0
+	for name := range idx.Objects {
+		if wantedAsset(name) {
+			total++
+		}
+	}
 
 	for i := 0; i < *workers; i++ {
 		wg.Go(func() {
@@ -292,6 +310,9 @@ func main() {
 		})
 	}
 	for name, obj := range idx.Objects {
+		if !wantedAsset(name) {
+			continue
+		}
 		jobs <- job{name, obj.Hash}
 	}
 	close(jobs)

@@ -57,7 +57,7 @@ void SetScissor(gfx_Rectangle r) {
   int y1 = SDL_clamp(r.Y + r.H, 0, fbH);
 
   // Covers the whole target: no scissor needed.
-  if (x0 == 0 && y0 == 0 && x1 >=fbW && y1 >=fbH) {
+  if (x0 == 0 && y0 == 0 && x1 >= fbW && y1 >= fbH) {
     rlDisableScissorTest();
     return;
   }
@@ -211,7 +211,7 @@ void gfx_InitWindow(const char *title) {
   // gfx_Device.DrawTextureTiled = ... TODO
   gfx_Device.DrawRectangle = DrawRectangle;
   gfx_Device.EndDrawing = EndDrawing;
-  gfx_Device.SetScissor=SetScissor;
+  gfx_Device.SetScissor = SetScissor;
 };
 
 #endif

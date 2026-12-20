@@ -142,8 +142,9 @@ type ImageCommand struct {
 type ImageTiledCommand struct {
 	Base BaseCommand `c:"base"`
 	Rect Rect `c:"rect"`
-	TileScale float32 `c:"tileScale"`
+	TileScale c.Int `c:"tileScale"`
 	Id c.Int `c:"id"`
+	Tint Color `c:"tint"`
 }
 
 //so:extern mu_TextCommand
@@ -533,7 +534,7 @@ func DrawRect(ctx *Context, rect Rect, color Color)
 func DrawImage(ctx *Context, rect Rect, id c.Int)
 
 //so:extern mu_draw_image_tiled
-func DrawImageTiled(ctx *Context, rect Rect, id c.Int, tileScale float32)
+func DrawImageTiled(ctx *Context, rect Rect, id c.Int, tileScale c.Int, tint Color)
 
 //so:extern mu_draw_box
 func DrawBox(ctx *Context, rect Rect, color Color)
