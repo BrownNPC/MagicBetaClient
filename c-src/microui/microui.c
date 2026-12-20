@@ -27,6 +27,9 @@
 
 #define unused(x) ((void) (x))
 
+#define MU_KB_NAV_KEYS (MU_KEY_TAB | MU_KEY_RETURN | MU_KEY_SPACE | \
+                        MU_KEY_UP | MU_KEY_DOWN | MU_KEY_LEFT | MU_KEY_RIGHT)
+
 #define expect(x) do {                                               \
     if (!(x)) {                                                      \
       fprintf(stderr, "Fatal error: %s:%d: assertion '%s' failed\n", \
@@ -145,12 +148,31 @@ void mu_begin(mu_Context *ctx) {
   ctx->mouse_delta.x = ctx->mouse_pos.x - ctx->last_mouse_pos.x;
   ctx->mouse_delta.y = ctx->mouse_pos.y - ctx->last_mouse_pos.y;
   ctx->frame++;
+  ctx->kb_count = 0;
   ctx->crc = 0;
 }
 
 
 static int compare_zindex(const void *a, const void *b) {
   return (*(mu_Container**) a)->zindex - (*(mu_Container**) b)->zindex;
+}
+
+
+/* Tab cycles through the controls registered this frame, in layout order. */
+static void kb_resolve(mu_Context *ctx) {
+  int n = ctx->kb_count, idx = -1, i;
+  for (i = 0; i < n; i++) {
+    if (ctx->kb_ids[i] == ctx->kb_focus) { idx = i; break; }
+  }
+  if (n && (ctx->key_pressed & MU_KEY_TAB)) {
+    int back = ctx->key_down & MU_KEY_SHIFT;
+    idx = (idx < 0) ? (back ? n - 1 : 0)
+                    : (idx + (back ? n - 1 : 1)) % n;
+    ctx->kb_focus = ctx->kb_ids[idx];
+    ctx->focus = 0; /* drop text focus from the previously focused control */
+  } else if (idx < 0) {
+    ctx->kb_focus = 0; /* control vanished (closed window, collapsed header) */
+  }
 }
 
 
@@ -179,6 +201,9 @@ void mu_end(mu_Context *ctx) {
   ) {
     mu_bring_to_front(ctx, ctx->next_hover_root);
   }
+
+  /* resolve keyboard focus before the key_pressed state is cleared */
+  kb_resolve(ctx);
 
   /* reset input state */
   ctx->key_pressed = 0;
@@ -380,6 +405,7 @@ void mu_pool_update(mu_Context *ctx, mu_PoolItem *items, int idx) {
 **============================================================================*/
 
 void mu_input_mousemove(mu_Context *ctx, int x, int y) {
+  if (ctx->mouse_pos.x != x || ctx->mouse_pos.y != y) { ctx->kb_active = 0; }
   ctx->mouse_pos = mu_vec2(x, y);
 }
 
@@ -404,6 +430,7 @@ void mu_input_scroll(mu_Context *ctx, int x, int y) {
 
 
 void mu_input_keydown(mu_Context *ctx, int key) {
+  if (key & MU_KB_NAV_KEYS) { ctx->kb_active = 1; }
   ctx->key_pressed |= key;
   ctx->key_down |= key;
 }
@@ -678,7 +705,9 @@ void mu_draw_control_frame(mu_Context *ctx, mu_Id id, mu_Rect rect,
   int colorid, int opt)
 {
   if (opt & MU_OPT_NOFRAME) { return; }
-  colorid += (ctx->focus == id) ? 2 : (ctx->hover == id) ? 1 : 0;
+  colorid += (ctx->focus == id ||
+              (ctx->kb_active && ctx->kb_focus == id)) ? 2
+           : (ctx->hover == id) ? 1 : 0;
   ctx->draw_frame(ctx, rect, colorid);
 }
 
@@ -731,10 +760,18 @@ void mu_update_control(mu_Context *ctx, mu_Id id, mu_Rect rect, int opt) {
   if (ctx->hover == id) {
     if (ctx->mouse_pressed) {
       mu_set_focus(ctx, id);
+      ctx->kb_focus = id;
     } else if (!mouseover) {
       ctx->hover = 0;
     }
   }
+}
+
+
+int mu_kb_control(mu_Context *ctx, mu_Id id, int opt) {
+  if (opt & MU_OPT_NOINTERACT) { return 0; }
+  if (ctx->kb_count < MU_KBLIST_SIZE) { ctx->kb_ids[ctx->kb_count++] = id; }
+  return ctx->kb_focus == id;
 }
 
 
@@ -770,13 +807,19 @@ void mu_label(mu_Context *ctx, const char *text) {
 
 
 int mu_button_ex(mu_Context *ctx, const char *label, int icon, int opt) {
-  int res = 0;
+  int res = 0, kf;
   mu_Id id = label ? mu_get_id(ctx, label, strlen(label))
                    : mu_get_id(ctx, &icon, sizeof(icon));
   mu_Rect r = mu_layout_next(ctx);
   mu_update_control(ctx, id, r, opt);
+  kf = mu_kb_control(ctx, id, opt);
   /* handle click */
   if (ctx->mouse_pressed == MU_MOUSE_LEFT && ctx->focus == id) {
+    res |= MU_RES_SUBMIT;
+  }
+  /* handle keyboard */
+  if (kf && (ctx->key_pressed & (MU_KEY_RETURN | MU_KEY_SPACE))) {
+    ctx->key_pressed &= ~(MU_KEY_RETURN | MU_KEY_SPACE);
     res |= MU_RES_SUBMIT;
   }
   /* draw */
@@ -788,13 +831,20 @@ int mu_button_ex(mu_Context *ctx, const char *label, int icon, int opt) {
 
 
 int mu_checkbox(mu_Context *ctx, const char *label, int *state) {
-  int res = 0;
+  int res = 0, kf;
   mu_Id id = mu_get_id(ctx, &state, sizeof(state));
   mu_Rect r = mu_layout_next(ctx);
   mu_Rect box = mu_rect(r.x, r.y, r.h, r.h);
   mu_update_control(ctx, id, r, 0);
+  kf = mu_kb_control(ctx, id, 0);
   /* handle click */
   if (ctx->mouse_pressed == MU_MOUSE_LEFT && ctx->focus == id) {
+    res |= MU_RES_CHANGE;
+    *state = !*state;
+  }
+  /* handle keyboard */
+  if (kf && (ctx->key_pressed & (MU_KEY_RETURN | MU_KEY_SPACE))) {
+    ctx->key_pressed &= ~(MU_KEY_RETURN | MU_KEY_SPACE);
     res |= MU_RES_CHANGE;
     *state = !*state;
   }
@@ -812,8 +862,10 @@ int mu_checkbox(mu_Context *ctx, const char *label, int *state) {
 int mu_textbox_raw(mu_Context *ctx, char *buf, int bufsz, int *index, mu_Id id, mu_Rect r,
   int opt)
 {
-  int res = 0;
+  int res = 0, kf;
   mu_update_control(ctx, id, r, opt | MU_OPT_HOLDFOCUS);
+  kf = mu_kb_control(ctx, id, opt);
+  if (kf && ctx->focus != id) { mu_set_focus(ctx, id); }
 
   if (ctx->focus == id) {
     /* handle text input */
@@ -916,7 +968,7 @@ int mu_slider_ex(mu_Context *ctx, mu_Real *value, int *index, mu_Real low, mu_Re
 {
   char buf[MU_MAX_FMT + 1];
   mu_Rect thumb;
-  int x, w, res = 0;
+  int x, w, res = 0, kf;
   mu_Real last = *value, v = last;
   mu_Id id = mu_get_id(ctx, &value, sizeof(value));
   mu_Rect base = mu_layout_next(ctx);
@@ -926,6 +978,7 @@ int mu_slider_ex(mu_Context *ctx, mu_Real *value, int *index, mu_Real low, mu_Re
 
   /* handle normal mode */
   mu_update_control(ctx, id, base, opt);
+  kf = mu_kb_control(ctx, id, opt);
 
   /* handle input */
   if (ctx->focus == id &&
@@ -933,6 +986,13 @@ int mu_slider_ex(mu_Context *ctx, mu_Real *value, int *index, mu_Real low, mu_Re
   {
     v = low + (ctx->mouse_pos.x - base.x) * (high - low) / base.w;
     if (step) { v = ((long long)((v + step / 2) / step)) * step; }
+  }
+  /* handle keyboard */
+  if (kf && (ctx->key_pressed & (MU_KEY_LEFT | MU_KEY_RIGHT))) {
+    mu_Real kbstep = step ? step : (high - low) / 10;
+    if (kbstep < 0) { kbstep = -kbstep; }
+    v += (ctx->key_pressed & MU_KEY_LEFT) ? -kbstep : kbstep;
+    ctx->key_pressed &= ~(MU_KEY_LEFT | MU_KEY_RIGHT);
   }
   /* clamp and store value, update res */
   *value = v = mu_clamp(v, low, high);
@@ -957,7 +1017,7 @@ int mu_number_ex(mu_Context *ctx, mu_Real *value, int *index, mu_Real step,
   const char *fmt, int opt)
 {
   char buf[MU_MAX_FMT + 1];
-  int res = 0;
+  int res = 0, kf;
   mu_Id id = mu_get_id(ctx, &value, sizeof(value));
   mu_Rect base = mu_layout_next(ctx);
   mu_Real last = *value;
@@ -967,10 +1027,16 @@ int mu_number_ex(mu_Context *ctx, mu_Real *value, int *index, mu_Real step,
 
   /* handle normal mode */
   mu_update_control(ctx, id, base, opt);
+  kf = mu_kb_control(ctx, id, opt);
 
   /* handle input */
   if (ctx->focus == id && ctx->mouse_down == MU_MOUSE_LEFT) {
     *value += ctx->mouse_delta.x * step;
+  }
+  /* handle keyboard */
+  if (kf && (ctx->key_pressed & (MU_KEY_LEFT | MU_KEY_RIGHT))) {
+    *value += (ctx->key_pressed & MU_KEY_LEFT) ? -step : step;
+    ctx->key_pressed &= ~(MU_KEY_LEFT | MU_KEY_RIGHT);
   }
   /* set flag if value changed */
   if (*value != last) { res |= MU_RES_CHANGE; }
@@ -987,7 +1053,7 @@ int mu_number_ex(mu_Context *ctx, mu_Real *value, int *index, mu_Real step,
 
 static int header(mu_Context *ctx, const char *label, int istreenode, int opt) {
   mu_Rect r;
-  int active, expanded;
+  int active, expanded, kf;
   mu_Id id = mu_get_id(ctx, label, strlen(label));
   int idx = mu_pool_get(ctx, ctx->treenode_pool, MU_TREENODEPOOL_SIZE, id);
   int width = -1;
@@ -997,9 +1063,15 @@ static int header(mu_Context *ctx, const char *label, int istreenode, int opt) {
   expanded = (opt & MU_OPT_EXPANDED) ? !active : active;
   r = mu_layout_next(ctx);
   mu_update_control(ctx, id, r, 0);
+  kf = mu_kb_control(ctx, id, 0);
 
   /* handle click */
   active ^= (ctx->mouse_pressed == MU_MOUSE_LEFT && ctx->focus == id);
+  /* handle keyboard */
+  if (kf && (ctx->key_pressed & (MU_KEY_RETURN | MU_KEY_SPACE))) {
+    ctx->key_pressed &= ~(MU_KEY_RETURN | MU_KEY_SPACE);
+    active ^= 1;
+  }
 
   /* update pool ref */
   if (idx >= 0) {

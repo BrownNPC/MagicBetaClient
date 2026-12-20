@@ -58,6 +58,24 @@ func init_key_map() {
 	KeyMap[sdl.SDLK_RALT&0xff] = mu.KeyAlt
 	KeyMap[sdl.SDLK_RETURN&0xff] = mu.KeyReturn
 	KeyMap[sdl.SDLK_BACKSPACE&0xff] = mu.KeyBackspace
+	KeyMap[sdl.SDLK_TAB&0xff] = mu.KeyTab
+	KeyMap[sdl.SDLK_SPACE&0xff] = mu.KeySpace
+	KeyMap[sdl.SDLK_UP&0xff] = mu.KeyUp
+	KeyMap[sdl.SDLK_DOWN&0xff] = mu.KeyDown
+	KeyMap[sdl.SDLK_LEFT&0xff] = mu.KeyLeft
+	KeyMap[sdl.SDLK_RIGHT&0xff] = mu.KeyRight
+}
+
+var textInputStarted bool
+
+func startTextInput(windowID c.UInt) {
+	if textInputStarted || windowID == 0 {
+		return
+	}
+	if win := sdl.GetWindowFromID(windowID); win != nil {
+		sdl.StartTextInput(win)
+		textInputStarted = true
+	}
 }
 
 var imageUVs = [maxImages]gfx.Rectangle{}
@@ -106,6 +124,7 @@ func HandleEvents(ev *sdl.Event) {
 		}
 	case sdl.EVENT_KEY_UP, sdl.EVENT_KEY_DOWN:
 		e := ev.Key
+		startTextInput(e.WindowID)
 		k := KeyMap[e.Key&0xff]
 		if k != 0 {
 			if e.Type == sdl.EVENT_KEY_UP {
@@ -114,6 +133,11 @@ func HandleEvents(ev *sdl.Event) {
 			if e.Type == sdl.EVENT_KEY_DOWN {
 				mu.InputKeydown(Ctx, k)
 			}
+		}
+	case sdl.EVENT_TEXT_INPUT:
+		text := c.String(ev.Text.Text)
+		if len(text) < len(Ctx.InputText) { /* mu_input_text has a fixed-size buffer */
+			mu.InputText(Ctx, text)
 		}
 	}
 }

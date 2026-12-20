@@ -44,6 +44,10 @@ type Context struct {
 	KeyPressed c.Int `c:"key_pressed"`
 	InputText [32]c.Char `c:"input_text"`
 	InputTextWritten c.Int `c:"input_text_written"`
+	KbFocus c.UInt `c:"kb_focus"`
+	KbIds [256]c.UInt `c:"kb_ids"`
+	KbCount c.Int `c:"kb_count"`
+	KbActive c.Int `c:"kb_active"`
 	Crc c.Int `c:"crc"`
 }
 
@@ -389,11 +393,23 @@ const KeyBackspace = 8
 //so:extern MU_KEY_RETURN
 const KeyReturn = 16
 
-//so:extern MU_KEY_RIGHT
-const KeyRight = 32
+//so:extern MU_KEY_TAB
+const KeyTab = 32
+
+//so:extern MU_KEY_SPACE
+const KeySpace = 64
+
+//so:extern MU_KEY_UP
+const KeyUp = 128
+
+//so:extern MU_KEY_DOWN
+const KeyDown = 256
 
 //so:extern MU_KEY_LEFT
-const KeyLeft = 64
+const KeyLeft = 512
+
+//so:extern MU_KEY_RIGHT
+const KeyRight = 1024
 
 //so:extern MICROUI_H
 const MicrouiH = 0
@@ -412,6 +428,9 @@ const ContainerstackSize = 32
 
 //so:extern MU_IDSTACK_SIZE
 const IdstackSize = 32
+
+//so:extern MU_KBLIST_SIZE
+const KblistSize = 256
 
 //so:extern MU_LAYOUTSTACK_SIZE
 const LayoutstackSize = 16
@@ -577,6 +596,9 @@ func MouseOver(ctx *Context, rect Rect) c.Int
 
 //so:extern mu_update_control
 func UpdateControl(ctx *Context, id c.UInt, rect Rect, opt c.Int)
+
+//so:extern mu_kb_control
+func KbControl(ctx *Context, id c.UInt, opt c.Int) c.Int
 
 //so:extern mu_text
 func Text(ctx *Context, text string)

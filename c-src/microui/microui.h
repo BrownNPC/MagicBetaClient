@@ -22,6 +22,8 @@
 #define MU_REAL_FMT             "%.3g"
 #define MU_SLIDER_FMT           "%.2f"
 #define MU_MAX_FMT              127
+#define MU_KBLIST_SIZE 256
+
 
 #define mu_stack_type(name, T, n)  typedef struct { int idx; T items[n]; } name
 #define mu_min(a, b)            ((a) < (b) ? (a) : (b))
@@ -106,8 +108,12 @@ enum {
   MU_KEY_ALT          = (1 << 2),
   MU_KEY_BACKSPACE    = (1 << 3),
   MU_KEY_RETURN       = (1 << 4),
-  MU_KEY_RIGHT        = (1 << 5),
-  MU_KEY_LEFT         = (1 << 6),
+  MU_KEY_TAB          = (1 << 5),
+  MU_KEY_SPACE        = (1 << 6),
+  MU_KEY_UP           = (1 << 7),
+  MU_KEY_DOWN         = (1 << 8),
+  MU_KEY_LEFT         = (1 << 9),
+  MU_KEY_RIGHT        = (1 << 10),
 };
 
 
@@ -226,6 +232,10 @@ struct mu_Context {
   int key_pressed;
   char input_text[32];
   int  input_text_written;
+  mu_Id kb_focus;                      /* keyboard focus, separate from `focus` */
+  mu_Id kb_ids[MU_KBLIST_SIZE];        /* focusable controls this frame, in layout order */
+  int   kb_count;
+  int   kb_active;                     /* show the keyboard ring only when navigating by keyboard */
   int crc;
 };
 
@@ -283,6 +293,7 @@ void mu_draw_control_frame(mu_Context *ctx, mu_Id id, mu_Rect rect, int colorid,
 void mu_draw_control_text(mu_Context *ctx, const char *str, mu_Rect rect, int colorid, int opt);
 int mu_mouse_over(mu_Context *ctx, mu_Rect rect);
 void mu_update_control(mu_Context *ctx, mu_Id id, mu_Rect rect, int opt);
+int mu_kb_control(mu_Context *ctx, mu_Id id, int opt);
 
 #define mu_button(ctx, label)                mu_button_ex(ctx, label, 0, MU_OPT_ALIGNCENTER)
 #define mu_textbox(ctx, buf, bufsz, index)   mu_textbox_ex(ctx, buf, bufsz, index, 0)

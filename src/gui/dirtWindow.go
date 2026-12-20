@@ -19,7 +19,7 @@ func BeginDirtWindow() c.Int {
 		return 0
 	}
 
-	tint := gfx.White.Scale(.75)
-	mu.DrawImageTiled(Ctx, screen, ImageGuiDirtBackground, 1, c.Bitcast[mu.Color](tint))
+	tint := gfx.White.Scale(.25)
+	mu.DrawImageTiled(Ctx, screen, ImageGuiDirtBackground, 2, c.Bitcast[mu.Color](tint))
 	return res
 }
