@@ -77,6 +77,11 @@ type Vector2D struct {
 
 func V2(x, y float32) Vector2D { return Vector2D{X: x, Y: y} }
 
+//so:inline
+func NewRectangle[T ~int | ~int8 | ~int16 | ~int32 | ~int64 | ~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64 | ~uintptr | ~float32 | ~float64](x, y, w, h T) Rectangle {
+	return Rectangle{X: int32(x), Y: int32(y), W: int32(w), H: int32(h)}
+}
+
 type Rectangle struct{ X, Y, W, H int32 }
 
 type Texture struct {

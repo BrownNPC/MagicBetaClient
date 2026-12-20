@@ -5,26 +5,37 @@ import (
 	"mbc/gfx"
 	mu "mbc/gui/microui"
 	"mbc/sdl"
-
 	"solod.dev/so/c"
 	"solod.dev/so/mem"
 )
 
 var (
-	Ctx       *mu.Context
-	Scale     c.Int = 1
-	UserScale c.Int = 0 // 0 = auto scale
+	Ctx   *mu.Context
+	Scale c.Int =1
+
+	Base = gfx.Rectangle{W: 320, H: 180}
 )
 
-const MinLogicalW, MinLogicalH = 480, 270
+const (
+	MaxAutoScale = 3
+)
 
-func SetScale(w, h c.Int) {
-	s := max(1, min(w/MinLogicalW, h/MinLogicalH))
-	if UserScale > 0 {
-		s = min(UserScale, s) // never exceed what fits
+func calculateGuiScale(screen gfx.Rectangle) {
+	if screen.W <= 0 || screen.H <= 0 {
+		return
 	}
-	Scale = s
+
+	var scale int
+	sx := screen.W / Base.W
+	sy := screen.H / Base.H
+
+	scale = int(min(sx, sy))
+
+	scale = max(1, scale)
+	Scale = min(c.Int(scale), MaxAutoScale)
 }
+
+const MinLogicalW, MinLogicalH = 480, 270
 
 var ButtonMap [256]c.Int
 
@@ -55,7 +66,7 @@ func init_image_uvs() {
 	imageUVs[ImageButtonFocused] = gfx.Rectangle{X: 0, Y: 46 + 40, W: 200, H: 20}
 
 }
-func Begin() { mu.Begin(Ctx) }
+
 func init() {
 	Ctx = mem.Alloc[mu.Context](mem.System)
 
@@ -68,11 +79,16 @@ func init() {
 	Ctx.TextHeight = text_height
 	Ctx.Style.Font = gfx.DefaultFont
 }
+func Iterate() {
+	var w, h c.Int
+	sdl.GetWindowSizeInPixels(gfx.Window, &w, &h)
+	calculateGuiScale(gfx.NewRectangle(0, 0, w, h))
+}
 
 func HandleEvents(ev *sdl.Event) {
 	switch ev.Type {
 	case sdl.EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-		SetScale(ev.Window.Data1, ev.Window.Data2)
+		calculateGuiScale(gfx.NewRectangle(0, 0, ev.Window.Data1, ev.Window.Data2))
 
 	case sdl.EVENT_MOUSE_MOTION:
 		e := ev.Motion
@@ -107,6 +123,7 @@ func HandleEvents(ev *sdl.Event) {
 
 // End renders the GUI onto the screen using gfx library.
 func End() {
+	mu.EndWindow(Ctx) // close root window
 	mu.End(Ctx)
 	render()
 }

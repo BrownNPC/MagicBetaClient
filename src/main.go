@@ -26,21 +26,19 @@ func AppInit(appState *any, argc c.Int, argv **c.Char) sdl.AppResult {
 }
 
 func AppIterate(appState any) sdl.AppResult {
+	gui.Iterate()
+
 	gfx.BeginDrawing()
 	gfx.Clear(gfx.White)
 
 	gfx.DrawText(gfx.DefaultFont, "Hello", gfx.V2(100, 100), 2, 0, gfx.Red)
 	c.Raw(`TracyCZoneN(ctx,"Imgui",1);`)
-	gui.Begin()
-	{
-		if mu.BeginWindowEx(gui.Ctx, "My Window", mu.NewRect(10, 10, 300, 400), 0) != 0 {
-			if mu.ButtonEx(gui.Ctx, "My Button", 0, mu.OptAligncenter) != 0 {
-				println("Button pressed.")
-			}
-			mu.EndWindow(gui.Ctx)
+	if gui.Begin() != 0 {
+		if mu.ButtonEx(gui.Ctx, "Heloo", 0, 0) != 0 {
 		}
+
+		gui.End()
 	}
-	gui.End()
 	c.Raw("TracyCZoneEnd(ctx);")
 
 	gfx.EndDrawing()
@@ -48,6 +46,8 @@ func AppIterate(appState any) sdl.AppResult {
 }
 
 func AppEvent(appState any, e *sdl.Event) sdl.AppResult {
+	gfx.HandleEvents(e)
+	gui.HandleEvents(e)
 	switch e.Type {
 	case sdl.EVENT_QUIT:
 		return sdl.APP_SUCCESS
@@ -57,9 +57,6 @@ func AppEvent(appState any, e *sdl.Event) sdl.AppResult {
 		sdl.OpenGamepad(added.Which)
 		return sdl.APP_CONTINUE
 	}
-
-	gfx.HandleEvents(e)
-	gui.HandleEvents(e)
 
 	return sdl.APP_CONTINUE
 }
