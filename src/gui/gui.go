@@ -5,15 +5,15 @@ import (
 	"mbc/gfx"
 	mu "mbc/gui/microui"
 	"mbc/sdl"
+
 	"solod.dev/so/c"
 	"solod.dev/so/mem"
 )
 
 var (
 	Ctx   *mu.Context
-	Scale c.Int =1
-
-	Base = gfx.Rectangle{W: 320, H: 180}
+	Scale c.Int = 1
+	Base        = gfx.Rectangle{W: 320, H: 180}
 )
 
 const (
@@ -80,16 +80,11 @@ func init() {
 	Ctx.Style.Font = gfx.DefaultFont
 }
 func Iterate() {
-	var w, h c.Int
-	sdl.GetWindowSizeInPixels(gfx.Window, &w, &h)
-	calculateGuiScale(gfx.NewRectangle(0, 0, w, h))
+	calculateGuiScale(gfx.Screen)
 }
 
 func HandleEvents(ev *sdl.Event) {
 	switch ev.Type {
-	case sdl.EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-		calculateGuiScale(gfx.NewRectangle(0, 0, ev.Window.Data1, ev.Window.Data2))
-
 	case sdl.EVENT_MOUSE_MOTION:
 		e := ev.Motion
 		mu.InputMousemove(Ctx,
@@ -120,6 +115,25 @@ func HandleEvents(ev *sdl.Event) {
 		}
 	}
 }
+func Begin() c.Int {
+	mu.Begin(Ctx)
+
+	var w, h c.Int
+	sdl.GetWindowSizeInPixels(gfx.Window, &w, &h)
+	rootFlags := mu.OptNotitle | mu.OptNoclose | mu.OptNoresize | mu.OptNointeract
+	container := mu.GetContainer(Ctx, "RootWindow")
+	if container != nil {
+		container.Rect = mu.NewRect(0, 0, w, h)
+	}
+
+	prev := *Ctx.Style
+	Ctx.Style.Colors[mu.ColorWindowbg] = mu.NewColor(0, 0, 0, 0)
+	res := mu.BeginWindowEx(Ctx, "RootWindow", mu.NewRect(0, 0, w, h), c.Int(rootFlags))
+	*Ctx.Style = prev
+
+	return res
+}
+func EndWindow() { mu.EndWindow(Ctx) }
 
 // End renders the GUI onto the screen using gfx library.
 func End() {

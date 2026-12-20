@@ -36,7 +36,6 @@ func AppIterate(appState any) sdl.AppResult {
 	if gui.Begin() != 0 {
 		if mu.ButtonEx(gui.Ctx, "Heloo", 0, 0) != 0 {
 		}
-
 		gui.End()
 	}
 	c.Raw("TracyCZoneEnd(ctx);")

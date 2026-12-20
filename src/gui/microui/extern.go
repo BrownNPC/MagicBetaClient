@@ -101,6 +101,7 @@ type Command struct {
 	Clip ClipCommand `c:"clip"`
 	Rect RectCommand `c:"rect"`
 	Image ImageCommand `c:"image"`
+	Tiles ImageTiledCommand `c:"tiles"`
 	Text TextCommand `c:"text"`
 	Icon IconCommand `c:"icon"`
 }
@@ -134,6 +135,14 @@ type RectCommand struct {
 type ImageCommand struct {
 	Base BaseCommand `c:"base"`
 	Rect Rect `c:"rect"`
+	Id c.Int `c:"id"`
+}
+
+//so:extern mu_ImageTiledCommand
+type ImageTiledCommand struct {
+	Base BaseCommand `c:"base"`
+	Rect Rect `c:"rect"`
+	TileScale float32 `c:"tileScale"`
 	Id c.Int `c:"id"`
 }
 
@@ -229,14 +238,17 @@ const CommandRect = 3
 //so:extern MU_COMMAND_IMAGE
 const CommandImage = 4
 
+//so:extern MU_COMMAND_IMAGE_TILED
+const CommandImageTiled = 5
+
 //so:extern MU_COMMAND_TEXT
-const CommandText = 5
+const CommandText = 6
 
 //so:extern MU_COMMAND_ICON
-const CommandIcon = 6
+const CommandIcon = 7
 
 //so:extern MU_COMMAND_MAX
-const CommandMax = 7
+const CommandMax = 8
 
 //so:extern MU_COLOR_TEXT
 const ColorText = 0
@@ -519,6 +531,9 @@ func DrawRect(ctx *Context, rect Rect, color Color)
 
 //so:extern mu_draw_image
 func DrawImage(ctx *Context, rect Rect, id c.Int)
+
+//so:extern mu_draw_image_tiled
+func DrawImageTiled(ctx *Context, rect Rect, id c.Int, tileScale float32)
 
 //so:extern mu_draw_box
 func DrawBox(ctx *Context, rect Rect, color Color)

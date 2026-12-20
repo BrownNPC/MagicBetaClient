@@ -96,12 +96,15 @@ var Device GraphicsAPI
 
 var Window *sdl.Window = nil
 
+var Screen Rectangle
+
 // HandleEvents reads SDL events.
 // Must be called in main SDL_Event callback.
 func HandleEvents(e *sdl.Event) {
 	switch e.Type {
 	case sdl.EVENT_WINDOW_PIXEL_SIZE_CHANGED:
 		SetupViewport(int32(e.Window.Data1), int32(e.Window.Data2))
+		Screen = NewRectangle(0, 0, e.Window.Data1, e.Window.Data2)
 	}
 }
 
