@@ -12,8 +12,8 @@ import (
 
 var (
 	Ctx   *mu.Context = new(mu.Context)
-	Scale c.Int = 1
-	Base        = gfx.Rectangle{W: 320, H: 180}
+	Scale c.Int       = 1
+	Base              = gfx.Rectangle{W: 320, H: 180}
 )
 
 const (
@@ -168,13 +168,13 @@ func render() {
 				c.Bitcast[gfx.Color](cmd.Rect.Color))
 		case mu.CommandImage:
 			id := cmd.Image.Id
-			var src gfx.Rectangle
-			t := asset.GetGuiTexture(&src, asset.GuiImage(id))
+
 			gfx.DrawTextureEx(
-				t, src,
-				c.Bitcast[gfx.Rectangle](cmd.Image.Rect),
+				asset.GetTexture(id),
+				cmd.Image.Src.Gfx(),
+				cmd.Image.Dest.Gfx(),
 				0,
-				c.Bitcast[gfx.Color](cmd.Image.Tint),
+				cmd.Image.Tint.Gfx(),
 			)
 		case mu.CommandClip:
 			// MicroUI sends a big ass rectangle to indicate you should close the
@@ -182,7 +182,7 @@ func render() {
 			//
 			// this code below is safe because SetScissor is designed with this kind of usage
 			// in mind.
-			gfx.Device.SetScissor(c.Bitcast[gfx.Rectangle](cmd.Clip.Rect.Scale(Scale)))
+			gfx.Device.SetScissor(cmd.Clip.Rect.Scale(Scale).Gfx())
 		case mu.CommandText:
 			txt := &cmd.Text
 			var str string
@@ -199,13 +199,13 @@ func render() {
 		case mu.CommandIcon:
 			// ...
 		case mu.CommandImageTiled:
-			rect := cmd.Tiles.Rect
-			dest := gfx.NewRectangle(rect.X, rect.Y, rect.W, rect.H)
+			id := cmd.Tiles.Id
 			gfx.DrawTextureTiled(
-				asset.GetTexture(asset.Gui_background),
-				dest,
+				asset.GetTexture(id),
+				cmd.Tiles.Src.Gfx(),
+				cmd.Tiles.Dest.Gfx(),
 				int32(cmd.Tiles.TileScale*Scale),
-				c.Bitcast[gfx.Color](cmd.Tiles.Tint),
+				cmd.Tiles.Tint.Gfx(),
 			)
 		default:
 			println("gui: render: ignored command id=", cmd.Base.Type)

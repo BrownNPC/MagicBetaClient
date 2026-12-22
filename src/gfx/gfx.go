@@ -154,11 +154,11 @@ func BeginDrawing() { Device.BeginDrawing() }
 func Clear(c Color) { Device.Clear(c) }
 
 // DrawTextureTiled draws the texture tiled over dst.
-func DrawTextureTiled(texture Texture, dest Rectangle, scale int32, tint Color) {
+func DrawTextureTiled(texture Texture, src, dest Rectangle, scale int32, tint Color) {
 	c.Raw(`TracyCZoneN(ctx,"gfx.DrawTextureTiled",1);`)
 	defer c.Raw(`TracyCZoneEnd(ctx);`)
 
-	source := texture.Rect()
+	source := src
 
 	if texture.ID <= 0 || scale <= 0 || source.W == 0 || source.H == 0 {
 		return

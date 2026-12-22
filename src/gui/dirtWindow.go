@@ -20,6 +20,11 @@ func BeginDirtWindow() c.Int {
 		return 0
 	}
 	tint := gfx.White.Darken()
-	mu.DrawImageTiled(Ctx, screen, c.Int(asset.GuiDirtBackground), 2, c.Bitcast[mu.Color](tint))
+	src := asset.MeasureSrcRect(
+		asset.Gui_background,
+		gfx.NewRectangle(0, 0, 16, 16),
+		gfx.NewRectangle(0, 0, 16, 16),
+	)
+	mu.DrawImageTiled(Ctx, mu.NewRectGfx(src), screen, asset.Gui_background, 2, mu.NewColorGfx(tint))
 	return res
 }

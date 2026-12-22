@@ -512,24 +512,26 @@ void mu_draw_rect(mu_Context *ctx, mu_Rect rect, mu_Color color) {
   }
 }
 
-void mu_draw_image(mu_Context *ctx, mu_Rect rect, int id, mu_Color tint, float rotation) {
+void mu_draw_image(mu_Context *ctx, mu_Rect src, mu_Rect dest, int id, mu_Color tint, float rotation) {
   mu_Command *cmd;
-  rect = intersect_rects(rect, mu_get_clip_rect(ctx));
-  if (rect.w > 0 && rect.h > 0) {
+  dest = intersect_rects(dest, mu_get_clip_rect(ctx));
+  if (dest.w > 0 && dest.h > 0) {
     cmd = mu_push_command(ctx, MU_COMMAND_IMAGE, sizeof(mu_ImageCommand));
-    cmd->image.rect = rect;
+    cmd->image.dest = dest;
+    cmd->image.src = src;
     cmd->image.id= id;
     cmd->image.tint = tint;
     cmd->image.rotation = rotation;
   }
 };
 
-void mu_draw_image_tiled(mu_Context *ctx, mu_Rect rect, int id, int tileScale,mu_Color tint) {
+void mu_draw_image_tiled(mu_Context *ctx, mu_Rect src, mu_Rect dest, int id, int tileScale,mu_Color tint) {
   mu_Command *cmd;
-  rect = intersect_rects(rect, mu_get_clip_rect(ctx));
-  if (rect.w > 0 && rect.h > 0) {
+  dest = intersect_rects(dest, mu_get_clip_rect(ctx));
+  if (dest.w > 0 && dest.h > 0) {
     cmd = mu_push_command(ctx, MU_COMMAND_IMAGE_TILED, sizeof(mu_ImageTiledCommand));
-    cmd->tiles.rect = rect;
+    cmd->tiles.src = src;
+    cmd->tiles.dest = dest;
     cmd->tiles.id= id;
     cmd->tiles.tileScale = tileScale;
     cmd->tiles.tint =tint;

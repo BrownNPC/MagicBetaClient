@@ -2,7 +2,9 @@
 
 package asset
 
-type ID uint32 // ID that maps to a path inside the assets folder.
+import "solod.dev/so/c"
+
+type ID = c.Int // ID that maps to a path inside the assets folder.
 
 const (
 	_ ID = iota
@@ -1514,6 +1516,6 @@ var assetIDtoPath = [...]string{
 }
 
 // Get string path for asset id
-func (a ID) String() string {
-	return assetIDtoPath[a]
+func IDToString(id ID) string {
+	return assetIDtoPath[id]
 }

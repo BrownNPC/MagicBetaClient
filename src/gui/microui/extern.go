@@ -107,6 +107,7 @@ type Command struct {
 	Image ImageCommand `c:"image"`
 	Tiles ImageTiledCommand `c:"tiles"`
 	Text TextCommand `c:"text"`
+	TextOverlay TextOverlayCommand `c:"textOverlay"`
 	Icon IconCommand `c:"icon"`
 }
 
@@ -138,15 +139,18 @@ type RectCommand struct {
 //so:extern mu_ImageCommand
 type ImageCommand struct {
 	Base BaseCommand `c:"base"`
-	Rect Rect `c:"rect"`
+	Src Rect `c:"src"`
+	Dest Rect `c:"dest"`
 	Id c.Int `c:"id"`
 	Tint Color `c:"tint"`
+	Rotation float32 `c:"rotation"`
 }
 
 //so:extern mu_ImageTiledCommand
 type ImageTiledCommand struct {
 	Base BaseCommand `c:"base"`
-	Rect Rect `c:"rect"`
+	Src Rect `c:"src"`
+	Dest Rect `c:"dest"`
 	TileScale c.Int `c:"tileScale"`
 	Id c.Int `c:"id"`
 	Tint Color `c:"tint"`
@@ -159,6 +163,15 @@ type TextCommand struct {
 	Pos Vec2 `c:"pos"`
 	Color Color `c:"color"`
 	Str [1]c.Char `c:"str"`
+}
+
+//so:extern mu_TextOverlayCommand
+type TextOverlayCommand struct {
+	Base BaseCommand `c:"base"`
+	Font any `c:"font"`
+	Pos Vec2 `c:"pos"`
+	Tint Color `c:"tint"`
+	Rotation float32 `c:"rotation"`
 }
 
 //so:extern mu_IconCommand
@@ -250,11 +263,14 @@ const CommandImageTiled = 5
 //so:extern MU_COMMAND_TEXT
 const CommandText = 6
 
+//so:extern MU_COMMAND_TEXT_OVERLAY
+const CommandTextOverlay = 7
+
 //so:extern MU_COMMAND_ICON
-const CommandIcon = 7
+const CommandIcon = 8
 
 //so:extern MU_COMMAND_MAX
-const CommandMax = 8
+const CommandMax = 9
 
 //so:extern MU_COLOR_TEXT
 const ColorText = 0
@@ -551,13 +567,16 @@ func SetClip(ctx *Context, rect Rect)
 func DrawRect(ctx *Context, rect Rect, color Color)
 
 //so:extern mu_draw_image
-func DrawImage(ctx *Context, rect Rect, id c.Int, tint Color)
+func DrawImage(ctx *Context, src Rect, dest Rect, id c.Int, tint Color, rotation float32)
 
 //so:extern mu_draw_image_tiled
-func DrawImageTiled(ctx *Context, rect Rect, id c.Int, tileScale c.Int, tint Color)
+func DrawImageTiled(ctx *Context, src Rect, dest Rect, id c.Int, tileScale c.Int, tint Color)
 
 //so:extern mu_draw_box
 func DrawBox(ctx *Context, rect Rect, color Color)
+
+//so:extern mu_draw_text_overlay
+func DrawTextOverlay(ctx *Context, font any, pos Vec2, str string, len c.Int, rotation float32, tint Color)
 
 //so:extern mu_draw_text
 func DrawText(ctx *Context, font any, str string, len c.Int, pos Vec2, color Color)
