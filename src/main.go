@@ -39,9 +39,9 @@ func AppIterate(appState any) sdl.AppResult {
 		if gui.BeginDirtWindow() != 0 {
 			lay := []c.Int{200}
 			mu.LayoutRow(gui.Ctx, 1, &lay[0], 20)
-			gui.Button("Play", 0)
+			gui.Button("Play", mu.OptAligncenter)
 			gui.Button("Connect", mu.OptNointeract)
-			gui.Button("Options", 0)
+			gui.Button("Options", mu.OptAligncenter)
 			gui.EndWindow()
 		}
 

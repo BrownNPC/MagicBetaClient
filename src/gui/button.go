@@ -64,16 +64,43 @@ func Button(Label string, opt c.Int) c.Int {
 		btnState = ButtonStateDisabled
 	}
 	drawButtonBackground(r.Gfx(), btnState)
-	textColor := gfx.White
+	drawButtonText(Label, r, btnState)
+	mu.DrawFocusRing(Ctx, id, r)
+	return res
+}
+func drawButtonText(text string, rect mu.Rect, btnState int32) {
+	runes := []rune(text)
+	var pos mu.Vec2
+	fnt := Ctx.Style.Font.(*gfx.MinecraftFont)
+	tw := gfx.GetTextWidth(*fnt, runes)
+	mu.PushClipRect(Ctx, rect)
+	pos.Y = rect.Y + (rect.H-c.Int(gfx.GetTextHeight(*fnt)))/2
+	pos.X = rect.X + (rect.W-c.Int(tw))/2
+
+	var textColor gfx.Color
+	const (
+		ButtonStateDisabled = iota
+		ButtonStateBase
+		ButtonStateHovered
+	)
 	switch btnState {
 	case ButtonStateDisabled:
 		textColor = gfx.Gray
+	case ButtonStateBase:
+		textColor = gfx.White
 	case ButtonStateHovered:
 		textColor = gfx.Yellow
 	}
-	mu.DrawControlTextEx(Ctx, Label, r, mu.NewColorGfx(textColor), opt)
-	mu.DrawFocusRing(Ctx, id, r)
-	return res
+
+	pos.X += 1
+	pos.Y += 1
+	// draw shadow
+	mu.DrawText(Ctx, fnt, text, c.Int(len(text)), pos, mu.NewColorGfx(textColor.Darken()))
+	pos.X -= 1
+	pos.Y -= 1
+	// draw actual text
+	mu.DrawText(Ctx, fnt, text, c.Int(len(text)), pos, mu.NewColorGfx(textColor))
+	mu.PopClipRect(Ctx)
 }
 
 // drawButtonBackground draws the button texture into dst without squishing it.
