@@ -875,7 +875,28 @@ void mu_draw_control_frame(mu_Context *ctx, mu_Id id, mu_Rect rect,
            : (ctx->hover == id) ? 1 : 0;
   ctx->draw_frame(ctx, rect, colorid);
 }
-
+void mu_draw_control_text_ex(mu_Context *ctx, const char* str, mu_Rect rect, mu_Color color, int opt){
+  mu_Vec2 pos;
+  mu_Font font = ctx->style->font;
+  int tw = ctx->text_width(font, str, -1);
+  mu_push_clip_rect(ctx, rect);
+  pos.y = rect.y + (rect.h - ctx->text_height(font)) / 2;
+  if (opt & MU_OPT_ALIGNCENTER) {
+    pos.x = rect.x + (rect.w - tw) / 2;
+  } else if (opt & MU_OPT_ALIGNRIGHT) {
+    pos.x = rect.x + rect.w - tw - ctx->style->padding;
+  } else {
+    pos.x = rect.x + ctx->style->padding;
+  }
+  if (opt & MU_OPT_ALIGNTOP) {
+    pos.y = rect.y + ctx->style->padding;
+  }
+  if (opt & MU_OPT_ALIGNBOTTOM) {
+    pos.y = rect.y + rect.h - ctx->text_height(font) - ctx->style->padding;
+  }
+  mu_draw_text(ctx, font, str, -1, pos, color);
+  mu_pop_clip_rect(ctx);
+}
 
 void mu_draw_control_text(mu_Context *ctx, const char *str, mu_Rect rect,
   int colorid, int opt)

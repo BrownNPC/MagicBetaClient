@@ -8,21 +8,6 @@ import (
 	"solod.dev/so/c"
 )
 
-// void mu_draw_control_frame(mu_Context *ctx, mu_Id id, mu_Rect rect,
-//                            int colorid, int opt)
-// {
-//   if (opt & MU_OPT_NOFRAME) {
-//     return;
-//   }
-
-//   if (ctx->focus == id || (ctx->kb_active && ctx->kb_focus == id)) {
-//     colorid += 2;
-//   } else if (ctx->hover == id) {
-//     colorid += 1;
-//   }
-
-//	  ctx->draw_frame(ctx, rect, colorid);
-//	}
 type ControlState int
 
 const (
@@ -79,6 +64,14 @@ func Button(Label string, opt c.Int) c.Int {
 		btnState = ButtonStateDisabled
 	}
 	drawButtonBackground(r.Gfx(), btnState)
+	textColor := gfx.White
+	switch btnState {
+	case ButtonStateDisabled:
+		textColor = gfx.Gray
+	case ButtonStateHovered:
+		textColor = gfx.Yellow
+	}
+	mu.DrawControlTextEx(Ctx, Label, r, mu.NewColorGfx(textColor), opt)
 	mu.DrawFocusRing(Ctx, id, r)
 	return res
 }

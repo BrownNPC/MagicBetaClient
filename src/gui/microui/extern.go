@@ -633,6 +633,9 @@ func DrawControlFrame(ctx *Context, id c.UInt, rect Rect, colorid c.Int, opt c.I
 //so:extern mu_draw_control_text
 func DrawControlText(ctx *Context, str string, rect Rect, colorid c.Int, opt c.Int)
 
+//so:extern mu_draw_control_text_ex
+func DrawControlTextEx(ctx *Context, str string, rect Rect, color Color, opt c.Int)
+
 //so:extern mu_mouse_over
 func MouseOver(ctx *Context, rect Rect) c.Int
 
