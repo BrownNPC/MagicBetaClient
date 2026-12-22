@@ -62,6 +62,7 @@ enum {
   MU_COLOR_BASEFOCUS,
   MU_COLOR_SCROLLBASE,
   MU_COLOR_SCROLLTHUMB,
+  MU_COLOR_FOCUSRING,
   MU_COLOR_MAX
 };
 
@@ -115,6 +116,7 @@ enum {
   MU_KEY_DOWN         = (1 << 8),
   MU_KEY_LEFT         = (1 << 9),
   MU_KEY_RIGHT        = (1 << 10),
+  MU_KEY_ESCAPE       = (1 << 11),
 };
 
 
@@ -172,7 +174,15 @@ typedef struct {
   mu_Vec2 scroll;
   int zindex;
   int open;
+  int noscroll;
 } mu_Container;
+
+typedef struct {
+  mu_Id id;
+  mu_Rect rect;
+  mu_Container *cnt, *root;  /* immediate container and owning window */
+  int visible;
+} mu_KbItem;
 
 typedef struct {
   mu_Font font;
@@ -235,10 +245,17 @@ struct mu_Context {
   int key_pressed;
   char input_text[32];
   int  input_text_written;
-  mu_Id kb_focus;                      /* keyboard focus, separate from `focus` */
-  mu_Id kb_ids[MU_KBLIST_SIZE];        /* focusable controls this frame, in layout order */
-  int   kb_count;
-  int   kb_active;                     /* show the keyboard ring only when navigating by keyboard */
+  /* keyboard / gamepad navigation */
+  mu_Id kb_focus;                      /* highlighted control, separate from `focus` */
+  mu_KbItem kb_items[MU_KBLIST_SIZE];  /* focusable controls this frame */
+  int kb_count;
+  int kb_active;                       /* ring visible */
+  int kb_reveal;                       /* ring was just shown */
+  mu_Rect kb_rect;                     /* last known rect of kb_focus */
+  mu_Vec2 kb_mouse;                    /* mouse position at the last nav key */
+  mu_Id kb_return;                     /* control to restore when a popup closes */
+  mu_Container *popup;                 /* popup open this frame */
+  int escape_used;                     /* after mu_end: the UI consumed Escape */
   int crc;
 };
 
@@ -297,7 +314,8 @@ void mu_draw_control_frame(mu_Context *ctx, mu_Id id, mu_Rect rect, int colorid,
 void mu_draw_control_text(mu_Context *ctx, const char *str, mu_Rect rect, int colorid, int opt);
 int mu_mouse_over(mu_Context *ctx, mu_Rect rect);
 void mu_update_control(mu_Context *ctx, mu_Id id, mu_Rect rect, int opt);
-int mu_kb_control(mu_Context *ctx, mu_Id id, int opt);
+int mu_kb_control(mu_Context *ctx, mu_Id id, mu_Rect rect, int opt);
+void mu_draw_focus_ring(mu_Context *ctx, mu_Id id, mu_Rect rect);
 
 #define mu_button(ctx, label)                mu_button_ex(ctx, label, 0, MU_OPT_ALIGNCENTER)
 #define mu_textbox(ctx, buf, bufsz, index)   mu_textbox_ex(ctx, buf, bufsz, index, 0)

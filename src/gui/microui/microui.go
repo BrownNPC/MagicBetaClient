@@ -11,8 +11,8 @@ import (
 
 func (col Rect) Scale(Scale c.Int) Rect {
 	return Rect{
-		X: col.X * Scale, Y: col.Y * Scale,
-		W: col.W * Scale, H: col.H * Scale,
+		X: col.X * c.Int(Scale), Y: col.Y * c.Int(Scale),
+		W: col.W * c.Int(Scale), H: col.H * c.Int(Scale),
 	}
 }
 func (col Rect) Gfx() gfx.Rectangle      { return c.Bitcast[gfx.Rectangle](col) }

@@ -12,7 +12,7 @@ import (
 
 var (
 	Ctx   *mu.Context = new(mu.Context)
-	Scale c.Int       = 1
+	Scale int32       = 1
 	Base              = gfx.Rectangle{W: 320, H: 180}
 )
 
@@ -25,14 +25,14 @@ func calculateGuiScale(screen gfx.Rectangle) {
 		return
 	}
 
-	var scale int
+	var scale int32
 	sx := screen.W / Base.W
 	sy := screen.H / Base.H
 
-	scale = int(min(sx, sy))
+	scale = min(sx, sy)
 
 	scale = max(1, scale)
-	Scale = min(c.Int(scale), MaxAutoScale)
+	Scale = min(scale, MaxAutoScale)
 }
 
 const MinLogicalW, MinLogicalH = 480, 270
@@ -95,12 +95,12 @@ func HandleEvents(ev *sdl.Event) {
 	case sdl.EVENT_MOUSE_MOTION:
 		e := ev.Motion
 		mu.InputMousemove(Ctx,
-			c.Int(e.X)/Scale,
-			c.Int(e.Y)/Scale)
+			c.Int(e.X)/c.Int(Scale),
+			c.Int(e.Y)/c.Int(Scale))
 	case sdl.EVENT_MOUSE_BUTTON_DOWN, sdl.EVENT_MOUSE_BUTTON_UP:
 		e := ev.Button
 		b := ButtonMap[e.Button&0xff]
-		x, y := c.Int(e.X)/Scale, c.Int(e.Y)/Scale
+		x, y := c.Int(e.X)/c.Int(Scale), c.Int(e.Y)/c.Int(Scale)
 		if b != 0 {
 			if e.Type == sdl.EVENT_MOUSE_BUTTON_UP {
 				mu.InputMouseup(Ctx, x, y, b)
@@ -164,15 +164,15 @@ func render() {
 		switch cmd.Base.Type {
 		case mu.CommandRect:
 			gfx.DrawRectangle(
-				c.Bitcast[gfx.Rectangle](cmd.Rect.Rect.Scale(Scale)),
-				c.Bitcast[gfx.Color](cmd.Rect.Color))
+				cmd.Rect.Rect.Gfx().Scale(Scale),
+				cmd.Rect.Color.Gfx())
 		case mu.CommandImage:
 			id := cmd.Image.Id
 
 			gfx.DrawTextureEx(
 				asset.GetTexture(id),
 				cmd.Image.Src.Gfx(),
-				cmd.Image.Dest.Gfx(),
+				cmd.Image.Dest.Gfx().Scale(Scale),
 				0,
 				cmd.Image.Tint.Gfx(),
 			)
@@ -182,7 +182,7 @@ func render() {
 			//
 			// this code below is safe because SetScissor is designed with this kind of usage
 			// in mind.
-			gfx.Device.SetScissor(cmd.Clip.Rect.Scale(Scale).Gfx())
+			gfx.Device.SetScissor(cmd.Clip.Rect.Gfx().Scale(Scale))
 		case mu.CommandText:
 			txt := &cmd.Text
 			var str string
@@ -191,8 +191,8 @@ func render() {
 
 			gfx.DrawText(gfx.DefaultFont, str,
 				gfx.Vector2D{
-					X: float32(txt.Pos.X * Scale),
-					Y: float32(txt.Pos.Y * Scale)},
+					X: float32(txt.Pos.X * c.Int(Scale)),
+					Y: float32(txt.Pos.Y * c.Int(Scale))},
 				float32(Scale),
 				0, // rotation
 				c.Bitcast[gfx.Color](txt.Color))
@@ -203,8 +203,8 @@ func render() {
 			gfx.DrawTextureTiled(
 				asset.GetTexture(id),
 				cmd.Tiles.Src.Gfx(),
-				cmd.Tiles.Dest.Gfx(),
-				int32(cmd.Tiles.TileScale*Scale),
+				cmd.Tiles.Dest.Gfx().Scale(Scale),
+				int32(cmd.Tiles.TileScale)*Scale,
 				cmd.Tiles.Tint.Gfx(),
 			)
 		default:

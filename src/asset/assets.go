@@ -27,9 +27,9 @@ func init() {
 // this will return the number 2 for a 2x scale.
 //
 // You are supposed to scale your rectangles using this.
-func ScaleForTexture(texture ID, expected gfx.Rectangle) int32 {
+func ScaleForTexture(texture ID, baseline gfx.Rectangle) int32 {
 	actual := GetTexture(texture).Rect()
-	return actual.W / expected.W
+	return actual.W / baseline.W
 }
 
 // MeasureSrcRect will return the scaled src rectangle based on expected texture dimensions.

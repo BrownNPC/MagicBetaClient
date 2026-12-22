@@ -27,8 +27,8 @@
 
 #define unused(x) ((void) (x))
 
-#define MU_KB_NAV_KEYS (MU_KEY_TAB | MU_KEY_RETURN | MU_KEY_SPACE | \
-                        MU_KEY_UP | MU_KEY_DOWN | MU_KEY_LEFT | MU_KEY_RIGHT)
+#define MU_KB_ARROWS (MU_KEY_UP | MU_KEY_DOWN | MU_KEY_LEFT | MU_KEY_RIGHT)
+#define MU_KB_NAV_KEYS (MU_KB_ARROWS | MU_KEY_RETURN | MU_KEY_SPACE)
 
 #define expect(x) do {                                               \
     if (!(x)) {                                                      \
@@ -71,7 +71,8 @@ static mu_Style default_style = {
     { 35,  35,  35,  255 }, /* MU_COLOR_BASEHOVER */
     { 40,  40,  40,  255 }, /* MU_COLOR_BASEFOCUS */
     { 43,  43,  43,  255 }, /* MU_COLOR_SCROLLBASE */
-    { 30,  30,  30,  255 }  /* MU_COLOR_SCROLLTHUMB */
+    { 30,  30,  30,  255 }, /* MU_COLOR_SCROLLTHUMB */
+    { 255, 200, 60,  255 }  /* MU_COLOR_FOCUSRING */
   }
 };
 
@@ -149,6 +150,8 @@ void mu_begin(mu_Context *ctx) {
   ctx->mouse_delta.y = ctx->mouse_pos.y - ctx->last_mouse_pos.y;
   ctx->frame++;
   ctx->kb_count = 0;
+  ctx->popup = NULL;
+  ctx->escape_used = 0;
   ctx->crc = 0;
 }
 
@@ -158,21 +161,159 @@ static int compare_zindex(const void *a, const void *b) {
 }
 
 
-/* Tab cycles through the controls registered this frame, in layout order. */
+/*============================================================================
+** keyboard / gamepad navigation
+**============================================================================*/
+
+/* index of `id`; if several controls share it, the one closest to kb_rect */
+static int kb_find(mu_Context *ctx, mu_Id id) {
+  int i, best = -1, bestd = 0;
+  for (i = 0; i < ctx->kb_count; i++) {
+    mu_Rect r = ctx->kb_items[i].rect;
+    int d = abs(r.x - ctx->kb_rect.x) + abs(r.y - ctx->kb_rect.y);
+    if (ctx->kb_items[i].id == id && (best < 0 || d < bestd)) { best = i; bestd = d; }
+  }
+  return best;
+}
+
+
+/* lower is better; -1 if `b` does not lie in that direction from `a` */
+static int kb_score(mu_KbItem *a, mu_KbItem *b, int key) {
+  mu_Rect p = a->rect, q = b->rect;
+  int horiz = key & (MU_KEY_LEFT | MU_KEY_RIGHT);
+  int dir = (key & (MU_KEY_RIGHT | MU_KEY_DOWN)) ? 1 : -1;
+  int p0 = horiz ? p.x : p.y, plen = horiz ? p.w : p.h;
+  int q0 = horiz ? q.x : q.y, qlen = horiz ? q.w : q.h;
+  int s0 = horiz ? p.y : p.x, slen = horiz ? p.h : p.w;
+  int t0 = horiz ? q.y : q.x, tlen = horiz ? q.h : q.w;
+  int gap, side, same = a->root == b->root;
+  if (((q0 * 2 + qlen) - (p0 * 2 + plen)) * dir <= 0) { return -1; }
+  gap = mu_max(0, dir > 0 ? q0 - (p0 + plen) : p0 - (q0 + qlen));
+  side = mu_max(s0, t0) - mu_min(s0 + slen, t0 + tlen); /* < 0: they overlap */
+  /* left/right stays on its row inside a window; up/down only changes
+  ** window when the two controls share a column */
+  if (side >= 0 && (horiz ? same : !same)) { return -1; }
+  return gap * 32 + mu_max(0, side) * 64 +
+         abs((t0 * 2 + tlen) - (s0 * 2 + slen)) / 4;
+}
+
+
+static int kb_move(mu_Context *ctx, int cur, int key) {
+  mu_KbItem *a = &ctx->kb_items[cur];
+  int i, best = -1, besttier = 0, bestscore = 0;
+  for (i = 0; i < ctx->kb_count; i++) {
+    mu_KbItem *b = &ctx->kb_items[i];
+    int score, tier;
+    if (i == cur || (ctx->popup && b->root != ctx->popup)) { continue; }
+    /* scrolled-out controls are only reachable from inside their container */
+    if (b->cnt != a->cnt && !b->visible) { continue; }
+    score = kb_score(a, b, key);
+    if (score < 0) { continue; }
+    /* finish the current panel first, then the window, then other windows */
+    tier = b->root != a->root ? 2 : (a->cnt != a->root && b->cnt == a->cnt) ? 0 : 1;
+    if (best < 0 || tier < besttier || (tier == besttier && score < bestscore)) {
+      best = i; besttier = tier; bestscore = score;
+    }
+  }
+  return best;
+}
+
+
+/* where to land when nothing is highlighted: top window, near the last spot */
+static int kb_nearest(mu_Context *ctx) {
+  int i, best = -1, bestz = 0, bestd = 0;
+  for (i = 0; i < ctx->kb_count; i++) {
+    mu_KbItem *b = &ctx->kb_items[i];
+    int z = b->root->zindex;
+    int d = abs(b->rect.x - ctx->kb_rect.x) + abs(b->rect.y - ctx->kb_rect.y);
+    if (!b->visible || (ctx->popup && b->root != ctx->popup)) { continue; }
+    if (best < 0 || z > bestz || (z == bestz && d < bestd)) {
+      best = i; bestz = z; bestd = d;
+    }
+  }
+  return best;
+}
+
+
+static int scroll_delta_for(int pos, int len, int view, int viewlen, int pad) {
+  if (pos < view) { return pos - view - pad; }
+  if (pos + len > view + viewlen) {
+    /* never push the start of the control out of view */
+    return mu_min(pos + len + pad - (view + viewlen), pos - view);
+  }
+  return 0;
+}
+
+
+static void kb_scroll_to(mu_Context *ctx, mu_Container *cnt, mu_Rect r) {
+  int pad = ctx->style->padding;
+  if (cnt->noscroll) { return; }
+  cnt->scroll.x += scroll_delta_for(r.x, r.w, cnt->body.x, cnt->body.w, pad);
+  cnt->scroll.y += scroll_delta_for(r.y, r.h, cnt->body.y, cnt->body.h, pad);
+}
+
+
 static void kb_resolve(mu_Context *ctx) {
-  int n = ctx->kb_count, idx = -1, i;
-  for (i = 0; i < n; i++) {
-    if (ctx->kb_ids[i] == ctx->kb_focus) { idx = i; break; }
+  int i, cur, next = -1, keys = ctx->key_pressed;
+  if (ctx->mouse_pressed) { ctx->kb_return = 0; }
+  cur = kb_find(ctx, ctx->kb_focus);
+
+  if (ctx->popup) {
+    if (keys & MU_KEY_ESCAPE) {
+      ctx->popup->open = 0;
+      ctx->escape_used = 1;
+      return; /* kb_return is restored next frame */
+    }
+    /* move into the popup */
+    if (cur < 0 || ctx->kb_items[cur].root != ctx->popup) {
+      for (i = 0; i < ctx->kb_count; i++) {
+        if (ctx->kb_items[i].root != ctx->popup) { continue; }
+        if (!ctx->kb_return) { ctx->kb_return = ctx->kb_focus; }
+        ctx->kb_focus = ctx->kb_items[i].id;
+        ctx->kb_rect = ctx->kb_items[i].rect;
+        ctx->kb_reveal = 0;
+        return;
+      }
+    }
+  } else {
+    if (ctx->kb_return) {
+      ctx->kb_focus = ctx->kb_return;
+      ctx->kb_return = 0;
+      ctx->kb_reveal = 1;
+      cur = kb_find(ctx, ctx->kb_focus);
+    }
+    if ((keys & MU_KEY_ESCAPE) && ctx->kb_active) {
+      ctx->kb_active = 0;
+      ctx->escape_used = 1;
+    }
   }
-  if (n && (ctx->key_pressed & MU_KEY_TAB)) {
-    int back = ctx->key_down & MU_KEY_SHIFT;
-    idx = (idx < 0) ? (back ? n - 1 : 0)
-                    : (idx + (back ? n - 1 : 1)) % n;
-    ctx->kb_focus = ctx->kb_ids[idx];
-    ctx->focus = 0; /* drop text focus from the previously focused control */
-  } else if (idx < 0) {
-    ctx->kb_focus = 0; /* control vanished (closed window, collapsed header) */
+
+  if (ctx->kb_active) {
+    if (cur < 0) {
+      next = kb_nearest(ctx);
+    } else if (keys & MU_KB_ARROWS) {
+      int key = keys & MU_KB_ARROWS;
+      next = kb_move(ctx, cur, key & -key); /* one direction per frame */
+    }
   }
+
+  if (next >= 0) {
+    cur = next;
+    ctx->kb_focus = ctx->kb_items[cur].id;
+    ctx->kb_reveal = 1;
+  }
+  if (cur < 0) {
+    ctx->kb_focus = 0; /* control vanished */
+  } else {
+    mu_KbItem *it = &ctx->kb_items[cur];
+    ctx->kb_rect = it->rect;
+    if (ctx->kb_active && ctx->kb_reveal) {
+      if (it->root->zindex < ctx->last_zindex) { mu_bring_to_front(ctx, it->root); }
+      kb_scroll_to(ctx, it->cnt, it->rect);
+      if (it->cnt != it->root) { kb_scroll_to(ctx, it->root, it->cnt->rect); }
+    }
+  }
+  ctx->kb_reveal = 0;
 }
 
 
@@ -405,13 +546,17 @@ void mu_pool_update(mu_Context *ctx, mu_PoolItem *items, int idx) {
 **============================================================================*/
 
 void mu_input_mousemove(mu_Context *ctx, int x, int y) {
-  if (ctx->mouse_pos.x != x || ctx->mouse_pos.y != y) { ctx->kb_active = 0; }
+  /* a few pixels of jitter must not hide the ring */
+  if (abs(x - ctx->kb_mouse.x) > 3 || abs(y - ctx->kb_mouse.y) > 3) {
+    ctx->kb_active = 0;
+  }
   ctx->mouse_pos = mu_vec2(x, y);
 }
 
 
 void mu_input_mousedown(mu_Context *ctx, int x, int y, int btn) {
   mu_input_mousemove(ctx, x, y);
+  ctx->kb_active = 0;
   ctx->mouse_down |= btn;
   ctx->mouse_pressed |= btn;
 }
@@ -430,9 +575,16 @@ void mu_input_scroll(mu_Context *ctx, int x, int y) {
 
 
 void mu_input_keydown(mu_Context *ctx, int key) {
-  if (key & MU_KB_NAV_KEYS) { ctx->kb_active = 1; }
-  ctx->key_pressed |= key;
   ctx->key_down |= key;
+  /* `focus` set means a textbox is being edited (or a mouse drag): pass through */
+  if ((key & MU_KB_NAV_KEYS) && !ctx->focus) {
+    int hidden = !ctx->kb_active;
+    ctx->kb_active = 1;
+    ctx->kb_mouse = ctx->mouse_pos;
+    /* the first press only shows the ring, so nothing fires unseen */
+    if (hidden) { ctx->kb_reveal = 1; return; }
+  }
+  ctx->key_pressed |= key;
 }
 
 
@@ -781,10 +933,30 @@ void mu_update_control(mu_Context *ctx, mu_Id id, mu_Rect rect, int opt) {
 }
 
 
-int mu_kb_control(mu_Context *ctx, mu_Id id, int opt) {
+int mu_kb_control(mu_Context *ctx, mu_Id id, mu_Rect rect, int opt) {
   if (opt & MU_OPT_NOINTERACT) { return 0; }
-  if (ctx->kb_count < MU_KBLIST_SIZE) { ctx->kb_ids[ctx->kb_count++] = id; }
+  if (ctx->kb_count < MU_KBLIST_SIZE) {
+    mu_KbItem *it = &ctx->kb_items[ctx->kb_count++];
+    int i = ctx->container_stack.idx - 1;
+    it->id = id;
+    it->rect = rect;
+    it->cnt = ctx->container_stack.items[i];
+    while (i > 0 && !ctx->container_stack.items[i]->head) { i--; }
+    it->root = ctx->container_stack.items[i];
+    it->visible = rect.x < it->cnt->body.x + it->cnt->body.w &&
+                  rect.x + rect.w > it->cnt->body.x &&
+                  rect.y < it->cnt->body.y + it->cnt->body.h &&
+                  rect.y + rect.h > it->cnt->body.y;
+  }
   return ctx->kb_focus == id;
+}
+
+
+void mu_draw_focus_ring(mu_Context *ctx, mu_Id id, mu_Rect rect) {
+  mu_Color color = ctx->style->colors[MU_COLOR_FOCUSRING];
+  if (!ctx->kb_active || ctx->kb_focus != id) { return; }
+  mu_draw_box(ctx, expand_rect(rect, 1), color);
+  mu_draw_box(ctx, expand_rect(rect, 2), color);
 }
 
 
@@ -825,7 +997,7 @@ int mu_button_ex(mu_Context *ctx, const char *label, int icon, int opt) {
                    : mu_get_id(ctx, &icon, sizeof(icon));
   mu_Rect r = mu_layout_next(ctx);
   mu_update_control(ctx, id, r, opt);
-  kf = mu_kb_control(ctx, id, opt);
+  kf = mu_kb_control(ctx, id, r, opt);
   /* handle click */
   if (ctx->mouse_pressed == MU_MOUSE_LEFT && ctx->focus == id) {
     res |= MU_RES_SUBMIT;
@@ -839,6 +1011,7 @@ int mu_button_ex(mu_Context *ctx, const char *label, int icon, int opt) {
   mu_draw_control_frame(ctx, id, r, MU_COLOR_BUTTON, opt);
   if (label) { mu_draw_control_text(ctx, label, r, MU_COLOR_TEXT, opt); }
   if (icon) { mu_draw_icon(ctx, icon, r, ctx->style->colors[MU_COLOR_TEXT]); }
+  mu_draw_focus_ring(ctx, id, r);
   return res;
 }
 
@@ -849,7 +1022,7 @@ int mu_checkbox(mu_Context *ctx, const char *label, int *state) {
   mu_Rect r = mu_layout_next(ctx);
   mu_Rect box = mu_rect(r.x, r.y, r.h, r.h);
   mu_update_control(ctx, id, r, 0);
-  kf = mu_kb_control(ctx, id, 0);
+  kf = mu_kb_control(ctx, id, r, 0);
   /* handle click */
   if (ctx->mouse_pressed == MU_MOUSE_LEFT && ctx->focus == id) {
     res |= MU_RES_CHANGE;
@@ -866,63 +1039,71 @@ int mu_checkbox(mu_Context *ctx, const char *label, int *state) {
   if (*state) {
     mu_draw_icon(ctx, MU_ICON_CHECK, box, ctx->style->colors[MU_COLOR_TEXT]);
   }
-  r = mu_rect(r.x + box.w, r.y, r.w - box.w, r.h);
-  mu_draw_control_text(ctx, label, r, MU_COLOR_TEXT, 0);
+  mu_draw_control_text(ctx, label, mu_rect(r.x + box.w, r.y, r.w - box.w, r.h),
+    MU_COLOR_TEXT, 0);
+  mu_draw_focus_ring(ctx, id, r);
   return res;
+}
+
+
+static int utf8_prev(const char *buf, int i) {
+  do { i--; } while (i > 0 && (buf[i] & 0xc0) == 0x80);
+  return i;
 }
 
 
 int mu_textbox_raw(mu_Context *ctx, char *buf, int bufsz, int *index, mu_Id id, mu_Rect r,
   int opt)
 {
-  int res = 0, kf;
+  int res = 0, kf, len;
   mu_update_control(ctx, id, r, opt | MU_OPT_HOLDFOCUS);
-  kf = mu_kb_control(ctx, id, opt);
-  if (kf && ctx->focus != id) { mu_set_focus(ctx, id); }
+  kf = mu_kb_control(ctx, id, r, opt);
+  len = strlen(buf);
 
   if (ctx->focus == id) {
     /* handle text input */
-    int len = strlen(buf);
     int n = mu_min(bufsz - len - 1, (int) strlen(ctx->input_text));
-    int i = *index;
-    int needMove = len - i;
+    int i = *index = mu_clamp(*index, 0, len);
+    /* don't cut a utf-8 character in half when the buffer is full */
+    while (n > 0 && (ctx->input_text[n] & 0xc0) == 0x80) { n--; }
     if (n > 0) {
-      if (needMove > 0) {
-        memmove(buf + i + n, buf + i, needMove);
-      }
+      memmove(buf + i + n, buf + i, len - i + 1);
       memcpy(buf + i, ctx->input_text, n);
       len += n;
-      buf[len] = '\0';
+      i += n;
       res |= MU_RES_CHANGE;
     }
     /* handle backspace */
-    if (ctx->key_pressed & MU_KEY_BACKSPACE && len > 0) {
-      /* skip utf-8 continuation bytes */
-      while ((buf[--len] & 0xc0) == 0x80 && len > 0);
-      
-      (*index)--;
-      memmove(buf + (*index), buf + (*index) + 1, len - (*index) + 1);
-      buf[len] = '\0';
+    if ((ctx->key_pressed & MU_KEY_BACKSPACE) && i > 0) {
+      int j = utf8_prev(buf, i);
+      memmove(buf + j, buf + i, len - i + 1);
+      len -= i - j;
+      i = j;
       res |= MU_RES_CHANGE;
     }
-    /* handle return */
+    if ((ctx->key_pressed & MU_KEY_LEFT) && i > 0) { i = utf8_prev(buf, i); }
+    else if ((ctx->key_pressed & MU_KEY_RIGHT) && i < len) {
+      do { i++; } while (i < len && (buf[i] & 0xc0) == 0x80);
+    }
+    *index = i;
+    /* return submits, escape just stops editing */
     if (ctx->key_pressed & MU_KEY_RETURN) {
       mu_set_focus(ctx, 0);
       res |= MU_RES_SUBMIT;
     }
-    if (ctx->key_pressed & MU_KEY_LEFT)
-    {
-      (*index)--;
+    if (ctx->key_pressed & MU_KEY_ESCAPE) {
+      mu_set_focus(ctx, 0);
+      ctx->escape_used = 1;
     }
-    else if (ctx->key_pressed & MU_KEY_RIGHT)
-    {
-      (*index)++;
-    }
-    if ((*index) < 0) (*index) = 0;
-    if (*index >= len) (*index) = len;
+    /* keys used while editing never move the highlight */
+    ctx->key_pressed &= ~(MU_KB_NAV_KEYS | MU_KEY_ESCAPE | MU_KEY_BACKSPACE);
   } else {
-    int len = strlen(buf);
-    (*index) = len;
+    *index = len;
+    /* return starts editing the highlighted textbox */
+    if (kf && (ctx->key_pressed & MU_KEY_RETURN)) {
+      ctx->key_pressed &= ~MU_KEY_RETURN;
+      mu_set_focus(ctx, id);
+    }
   }
 
   /* draw */
@@ -942,21 +1123,38 @@ int mu_textbox_raw(mu_Context *ctx, char *buf, int bufsz, int *index, mu_Id id, 
   } else {
     mu_draw_control_text(ctx, buf, r, MU_COLOR_TEXT, opt);
   }
-  
-  (*index)+=ctx->input_text_written;
+  mu_draw_focus_ring(ctx, id, r);
   return res;
 }
 
 
-static int number_textbox(mu_Context *ctx, mu_Real *value, int *index, mu_Rect r, mu_Id id) {
-  if (ctx->mouse_pressed == MU_MOUSE_LEFT && ctx->key_down & MU_KEY_SHIFT &&
-      ctx->hover == id
-  ) {
+static int number_textbox(mu_Context *ctx, mu_Real *value, int *index, mu_Rect r,
+  mu_Id id, int opt)
+{
+  int click = ctx->mouse_pressed == MU_MOUSE_LEFT &&
+              (ctx->key_down & MU_KEY_SHIFT) && ctx->hover == id;
+  int enter = !(opt & MU_OPT_NOINTERACT) && ctx->number_edit != id &&
+              ctx->kb_focus == id && (ctx->key_pressed & MU_KEY_RETURN);
+  if (click || enter) {
     ctx->number_edit = id;
-    sprintf(ctx->number_edit_buf, MU_REAL_FMT, *value);
+    /* enough digits that an unchanged value survives the round trip */
+    sprintf(ctx->number_edit_buf, "%.7g", *value);
+    *index = strlen(ctx->number_edit_buf);
+    if (enter) {
+      ctx->key_pressed &= ~MU_KEY_RETURN;
+      mu_set_focus(ctx, id);
+    }
   }
   if (ctx->number_edit == id) {
-    int res = mu_textbox_raw(
+    int res;
+    if (ctx->key_pressed & MU_KEY_ESCAPE) { /* cancel: keep the old value */
+      ctx->key_pressed &= ~MU_KEY_ESCAPE;
+      ctx->escape_used = 1;
+      ctx->number_edit = 0;
+      mu_set_focus(ctx, 0);
+      return 0;
+    }
+    res = mu_textbox_raw(
       ctx, ctx->number_edit_buf, sizeof(ctx->number_edit_buf), index, id, r, 0);
     if (res & MU_RES_SUBMIT || ctx->focus != id) {
       *value = strtod(ctx->number_edit_buf, NULL);
@@ -987,11 +1185,11 @@ int mu_slider_ex(mu_Context *ctx, mu_Real *value, int *index, mu_Real low, mu_Re
   mu_Rect base = mu_layout_next(ctx);
 
   /* handle text input mode */
-  if (number_textbox(ctx, &v, index, base, id)) { return res; }
+  if (number_textbox(ctx, &v, index, base, id, opt)) { return res; }
 
   /* handle normal mode */
   mu_update_control(ctx, id, base, opt);
-  kf = mu_kb_control(ctx, id, opt);
+  kf = mu_kb_control(ctx, id, base, opt);
 
   /* handle input */
   if (ctx->focus == id &&
@@ -1004,6 +1202,7 @@ int mu_slider_ex(mu_Context *ctx, mu_Real *value, int *index, mu_Real low, mu_Re
   if (kf && (ctx->key_pressed & (MU_KEY_LEFT | MU_KEY_RIGHT))) {
     mu_Real kbstep = step ? step : (high - low) / 10;
     if (kbstep < 0) { kbstep = -kbstep; }
+    if (ctx->key_down & MU_KEY_SHIFT) { kbstep *= 5; }
     v += (ctx->key_pressed & MU_KEY_LEFT) ? -kbstep : kbstep;
     ctx->key_pressed &= ~(MU_KEY_LEFT | MU_KEY_RIGHT);
   }
@@ -1021,6 +1220,7 @@ int mu_slider_ex(mu_Context *ctx, mu_Real *value, int *index, mu_Real low, mu_Re
   /* draw text  */
   sprintf(buf, fmt, v);
   mu_draw_control_text(ctx, buf, base, MU_COLOR_TEXT, opt);
+  mu_draw_focus_ring(ctx, id, base);
 
   return res;
 }
@@ -1036,11 +1236,11 @@ int mu_number_ex(mu_Context *ctx, mu_Real *value, int *index, mu_Real step,
   mu_Real last = *value;
 
   /* handle text input mode */
-  if (number_textbox(ctx, value, index, base, id)) { return res; }
+  if (number_textbox(ctx, value, index, base, id, opt)) { return res; }
 
   /* handle normal mode */
   mu_update_control(ctx, id, base, opt);
-  kf = mu_kb_control(ctx, id, opt);
+  kf = mu_kb_control(ctx, id, base, opt);
 
   /* handle input */
   if (ctx->focus == id && ctx->mouse_down == MU_MOUSE_LEFT) {
@@ -1048,7 +1248,8 @@ int mu_number_ex(mu_Context *ctx, mu_Real *value, int *index, mu_Real step,
   }
   /* handle keyboard */
   if (kf && (ctx->key_pressed & (MU_KEY_LEFT | MU_KEY_RIGHT))) {
-    *value += (ctx->key_pressed & MU_KEY_LEFT) ? -step : step;
+    mu_Real kbstep = (ctx->key_down & MU_KEY_SHIFT) ? step * 5 : step;
+    *value += (ctx->key_pressed & MU_KEY_LEFT) ? -kbstep : kbstep;
     ctx->key_pressed &= ~(MU_KEY_LEFT | MU_KEY_RIGHT);
   }
   /* set flag if value changed */
@@ -1059,6 +1260,7 @@ int mu_number_ex(mu_Context *ctx, mu_Real *value, int *index, mu_Real step,
   /* draw text  */
   sprintf(buf, fmt, *value);
   mu_draw_control_text(ctx, buf, base, MU_COLOR_TEXT, opt);
+  mu_draw_focus_ring(ctx, id, base);
 
   return res;
 }
@@ -1076,7 +1278,7 @@ static int header(mu_Context *ctx, const char *label, int istreenode, int opt) {
   expanded = (opt & MU_OPT_EXPANDED) ? !active : active;
   r = mu_layout_next(ctx);
   mu_update_control(ctx, id, r, 0);
-  kf = mu_kb_control(ctx, id, 0);
+  kf = mu_kb_control(ctx, id, r, 0);
 
   /* handle click */
   active ^= (ctx->mouse_pressed == MU_MOUSE_LEFT && ctx->focus == id);
@@ -1084,6 +1286,14 @@ static int header(mu_Context *ctx, const char *label, int istreenode, int opt) {
   if (kf && (ctx->key_pressed & (MU_KEY_RETURN | MU_KEY_SPACE))) {
     ctx->key_pressed &= ~(MU_KEY_RETURN | MU_KEY_SPACE);
     active ^= 1;
+  }
+  /* right expands, left collapses; otherwise the arrow moves the highlight */
+  if (kf) {
+    int key = expanded ? MU_KEY_LEFT : MU_KEY_RIGHT;
+    if (ctx->key_pressed & key) {
+      ctx->key_pressed &= ~key;
+      active ^= 1;
+    }
   }
 
   /* update pool ref */
@@ -1103,6 +1313,7 @@ static int header(mu_Context *ctx, const char *label, int istreenode, int opt) {
   mu_draw_icon(
     ctx, expanded ? MU_ICON_EXPANDED : MU_ICON_COLLAPSED,
     mu_rect(r.x, r.y, r.h, r.h), ctx->style->colors[MU_COLOR_TEXT]);
+  mu_draw_focus_ring(ctx, id, r);
   r.x += r.h - ctx->style->padding;
   r.w -= r.h - ctx->style->padding;
   mu_draw_control_text(ctx, label, r, MU_COLOR_TEXT, 0);
@@ -1190,7 +1401,8 @@ static void scrollbars(mu_Context *ctx, mu_Container *cnt, mu_Rect *body) {
 static void push_container_body(
   mu_Context *ctx, mu_Container *cnt, mu_Rect body, int opt
 ) {
-  if (~opt & MU_OPT_NOSCROLL) { scrollbars(ctx, cnt, &body); }
+  cnt->noscroll = !!(opt & MU_OPT_NOSCROLL);
+  if (!cnt->noscroll) { scrollbars(ctx, cnt, &body); }
   push_layout(ctx, expand_rect(body, -ctx->style->padding), cnt->scroll);
   cnt->body = body;
 }
@@ -1301,6 +1513,7 @@ int mu_begin_window_ex(mu_Context *ctx, const char *title, mu_Rect rect, int opt
   if (opt & MU_OPT_POPUP && ctx->mouse_pressed && ctx->hover_root != cnt) {
     cnt->open = 0;
   }
+  if (opt & MU_OPT_POPUP && cnt->open) { ctx->popup = cnt; }
 
   mu_push_clip_rect(ctx, cnt->body);
   return MU_RES_ACTIVE;
@@ -1317,8 +1530,10 @@ void mu_open_popup(mu_Context *ctx, const char *name) {
   mu_Container *cnt = mu_get_container(ctx, name);
   /* set as hover root so popup isn't closed in begin_window_ex()  */
   ctx->hover_root = ctx->next_hover_root = cnt;
-  /* position at mouse cursor, open and bring-to-front */
-  cnt->rect = mu_rect(ctx->mouse_pos.x, ctx->mouse_pos.y, 1, 1);
+  /* position under the highlighted control, or at the mouse cursor */
+  cnt->rect = ctx->kb_active
+    ? mu_rect(ctx->kb_rect.x, ctx->kb_rect.y + ctx->kb_rect.h, 1, 1)
+    : mu_rect(ctx->mouse_pos.x, ctx->mouse_pos.y, 1, 1);
   cnt->open = 1;
   mu_bring_to_front(ctx, cnt);
 }
