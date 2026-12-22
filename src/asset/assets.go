@@ -16,6 +16,8 @@ var textures maps.Map[ID, gfx.Texture]
 var storage *sdl.Storage
 
 func init() {
+	init_image_uvs()
+
 	textures = maps.New[ID, gfx.Texture](mem.System, 100)
 	storage = sdl.OpenTitleStorage(string(rune(0)), 0)
 	if storage == nil {
@@ -95,4 +97,3 @@ func GetGuiTexture(src *gfx.Rectangle, id GuiImage) gfx.Texture {
 	*src = getImageUV(id)
 	return t
 }
-func init() { init_image_uvs() }

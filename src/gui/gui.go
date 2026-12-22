@@ -8,12 +8,10 @@ import (
 	"mbc/sdl"
 
 	"solod.dev/so/c"
-	"solod.dev/so/fmt"
-	"solod.dev/so/mem"
 )
 
 var (
-	Ctx   *mu.Context
+	Ctx   *mu.Context = new(mu.Context)
 	Scale c.Int = 1
 	Base        = gfx.Rectangle{W: 320, H: 180}
 )
@@ -79,7 +77,6 @@ func startTextInput(windowID c.UInt) {
 }
 
 func init() {
-	Ctx = mem.Alloc[mu.Context](mem.System)
 
 	init_button_map()
 	init_key_map()
@@ -210,9 +207,6 @@ func render() {
 				int32(cmd.Tiles.TileScale*Scale),
 				c.Bitcast[gfx.Color](cmd.Tiles.Tint),
 			)
-			var buf [1024]byte
-			txt := fmt.Sprintf(buf[:], "%d,%d,%d,%d", dest.X, dest.Y, dest.W, dest.H)
-			gfx.DrawText(gfx.DefaultFont, txt, gfx.Vector2D{}, 2, 0, gfx.Yellow)
 		default:
 			println("gui: render: ignored command id=", cmd.Base.Type)
 			panic("microui command ignored")

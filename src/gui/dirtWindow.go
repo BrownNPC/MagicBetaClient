@@ -1,6 +1,7 @@
 package gui
 
 import (
+	"mbc/asset"
 	"mbc/gfx"
 	mu "mbc/gui/microui"
 
@@ -19,6 +20,6 @@ func BeginDirtWindow() c.Int {
 		return 0
 	}
 	tint := gfx.White.Darken()
-	mu.DrawImageTiled(Ctx, screen, ImageGuiDirtBackground, 2, c.Bitcast[mu.Color](tint))
+	mu.DrawImageTiled(Ctx, screen, c.Int(asset.GuiDirtBackground), 2, c.Bitcast[mu.Color](tint))
 	return res
 }
