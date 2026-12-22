@@ -45,9 +45,15 @@ type Context struct {
 	InputText [32]c.Char `c:"input_text"`
 	InputTextWritten c.Int `c:"input_text_written"`
 	KbFocus c.UInt `c:"kb_focus"`
-	KbIds [256]c.UInt `c:"kb_ids"`
+	KbItems [256]KbItem `c:"kb_items"`
 	KbCount c.Int `c:"kb_count"`
 	KbActive c.Int `c:"kb_active"`
+	KbReveal c.Int `c:"kb_reveal"`
+	KbRect Rect `c:"kb_rect"`
+	KbMouse Vec2 `c:"kb_mouse"`
+	KbReturn c.UInt `c:"kb_return"`
+	Popup *Container `c:"popup"`
+	EscapeUsed c.Int `c:"escape_used"`
 	Crc c.Int `c:"crc"`
 }
 
@@ -69,7 +75,7 @@ type Style struct {
 	TitleHeight c.Int `c:"title_height"`
 	ScrollbarSize c.Int `c:"scrollbar_size"`
 	ThumbSize c.Int `c:"thumb_size"`
-	Colors [14]Color `c:"colors"`
+	Colors [15]Color `c:"colors"`
 }
 
 //so:extern mu_Vec2
@@ -96,6 +102,7 @@ type Container struct {
 	Scroll Vec2 `c:"scroll"`
 	Zindex c.Int `c:"zindex"`
 	Open c.Int `c:"open"`
+	Noscroll c.Int `c:"noscroll"`
 }
 
 //so:extern mu_Command
@@ -239,6 +246,15 @@ type PoolItem struct {
 	LastUpdate c.Int `c:"last_update"`
 }
 
+//so:extern mu_KbItem
+type KbItem struct {
+	Id c.UInt `c:"id"`
+	Rect Rect `c:"rect"`
+	Cnt *Container `c:"cnt"`
+	Root *Container `c:"root"`
+	Visible c.Int `c:"visible"`
+}
+
 //so:extern MU_CLIP_PART
 const ClipPart = 1
 
@@ -314,8 +330,11 @@ const ColorScrollbase = 12
 //so:extern MU_COLOR_SCROLLTHUMB
 const ColorScrollthumb = 13
 
+//so:extern MU_COLOR_FOCUSRING
+const ColorFocusring = 14
+
 //so:extern MU_COLOR_MAX
-const ColorMax = 14
+const ColorMax = 15
 
 //so:extern MU_ICON_CLOSE
 const IconClose = 1
@@ -427,6 +446,9 @@ const KeyLeft = 512
 
 //so:extern MU_KEY_RIGHT
 const KeyRight = 1024
+
+//so:extern MU_KEY_ESCAPE
+const KeyEscape = 2048
 
 //so:extern MICROUI_H
 const MicrouiH = 0
@@ -618,7 +640,10 @@ func MouseOver(ctx *Context, rect Rect) c.Int
 func UpdateControl(ctx *Context, id c.UInt, rect Rect, opt c.Int)
 
 //so:extern mu_kb_control
-func KbControl(ctx *Context, id c.UInt, opt c.Int) c.Int
+func KbControl(ctx *Context, id c.UInt, rect Rect, opt c.Int) c.Int
+
+//so:extern mu_draw_focus_ring
+func DrawFocusRing(ctx *Context, id c.UInt, rect Rect)
 
 //so:extern mu_text
 func Text(ctx *Context, text string)

@@ -1516,6 +1516,4 @@ var assetIDtoPath = [...]string{
 }
 
 // Get string path for asset id
-func IDToString(id ID) string {
-	return assetIDtoPath[id]
-}
+func IDToString(id ID) string { return assetIDtoPath[id] }
