@@ -37,7 +37,7 @@ func AppIterate(appState any) sdl.AppResult {
 		if mu.ButtonEx(gui.Ctx, "Heloo", 0, 0) != 0 {
 		}
 		if gui.BeginDirtWindow() != 0 {
-
+			
 			gui.EndWindow()
 		}
 

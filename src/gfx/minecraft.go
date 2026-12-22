@@ -123,13 +123,6 @@ func (color Color) Darken() Color {
 
 	return color
 }
-func (color Color) Scale(v float32) Color {
-	color.R = uint8(255 * v)
-	color.G = uint8(255 * v)
-	color.B = uint8(255 * v)
-
-	return color
-}
 
 // rotation is in turns, clockwise. Device.DrawTexture must rotate about dst's
 // top-left corner.

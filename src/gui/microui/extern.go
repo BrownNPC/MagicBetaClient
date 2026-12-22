@@ -140,6 +140,7 @@ type ImageCommand struct {
 	Base BaseCommand `c:"base"`
 	Rect Rect `c:"rect"`
 	Id c.Int `c:"id"`
+	Tint Color `c:"tint"`
 }
 
 //so:extern mu_ImageTiledCommand
@@ -550,7 +551,7 @@ func SetClip(ctx *Context, rect Rect)
 func DrawRect(ctx *Context, rect Rect, color Color)
 
 //so:extern mu_draw_image
-func DrawImage(ctx *Context, rect Rect, id c.Int)
+func DrawImage(ctx *Context, rect Rect, id c.Int, tint Color)
 
 //so:extern mu_draw_image_tiled
 func DrawImageTiled(ctx *Context, rect Rect, id c.Int, tileScale c.Int, tint Color)

@@ -78,19 +78,9 @@ func startTextInput(windowID c.UInt) {
 	}
 }
 
-var imageUVs = [maxImages]gfx.Rectangle{}
-
-func init_image_uvs() {
-	imageUVs[ImageButtonDisabled] = gfx.Rectangle{X: 0, Y: 46, W: 200, H: 20}
-	imageUVs[ImageButton] = gfx.Rectangle{X: 0, Y: 46 + 20, W: 200, H: 20}
-	imageUVs[ImageButtonFocused] = gfx.Rectangle{X: 0, Y: 46 + 40, W: 200, H: 20}
-
-}
-
 func init() {
 	Ctx = mem.Alloc[mu.Context](mem.System)
 
-	init_image_uvs()
 	init_button_map()
 	init_key_map()
 
@@ -144,16 +134,19 @@ func HandleEvents(ev *sdl.Event) {
 func Begin() c.Int {
 	mu.Begin(Ctx)
 
-	rootFlags := mu.OptNotitle | mu.OptNoclose | mu.OptNoresize | mu.OptNointeract
-	container := mu.GetContainer(Ctx, "RootWindow")
-	if container != nil {
-		container.Rect = mu.NewRect(0, 0, c.Int(gfx.Screen.W), c.Int(gfx.Screen.H))
-	}
+	var res c.Int
+	{ // draw transparent window covering whole screen
+		rootFlags := mu.OptNotitle | mu.OptNoclose | mu.OptNoresize | mu.OptNointeract
+		container := mu.GetContainer(Ctx, "RootWindow")
+		if container != nil {
+			container.Rect = mu.NewRect(0, 0, c.Int(gfx.Screen.W), c.Int(gfx.Screen.H))
+		}
+		prev := *Ctx.Style
+		Ctx.Style.Colors[mu.ColorWindowbg] = mu.NewColor(0, 0, 0, 0)
 
-	prev := *Ctx.Style
-	Ctx.Style.Colors[mu.ColorWindowbg] = mu.NewColor(0, 0, 0, 0)
-	res := mu.BeginWindowEx(Ctx, "RootWindow", mu.NewRect(0, 0, c.Int(gfx.Screen.W), c.Int(gfx.Screen.H)), c.Int(rootFlags))
-	*Ctx.Style = prev
+		res = mu.BeginWindowEx(Ctx, "RootWindow", mu.NewRect(0, 0, c.Int(gfx.Screen.W), c.Int(gfx.Screen.H)), c.Int(rootFlags))
+		*Ctx.Style = prev
+	}
 
 	return res
 }
@@ -176,6 +169,16 @@ func render() {
 			gfx.DrawRectangle(
 				c.Bitcast[gfx.Rectangle](cmd.Rect.Rect.Scale(Scale)),
 				c.Bitcast[gfx.Color](cmd.Rect.Color))
+		case mu.CommandImage:
+			id := cmd.Image.Id
+			var src gfx.Rectangle
+			t := asset.GetGuiTexture(&src, asset.GuiImage(id))
+			gfx.DrawTextureEx(
+				t, src,
+				c.Bitcast[gfx.Rectangle](cmd.Image.Rect),
+				0,
+				c.Bitcast[gfx.Color](cmd.Image.Tint),
+			)
 		case mu.CommandClip:
 			// MicroUI sends a big ass rectangle to indicate you should close the
 			// scissor.
@@ -210,20 +213,12 @@ func render() {
 			var buf [1024]byte
 			txt := fmt.Sprintf(buf[:], "%d,%d,%d,%d", dest.X, dest.Y, dest.W, dest.H)
 			gfx.DrawText(gfx.DefaultFont, txt, gfx.Vector2D{}, 2, 0, gfx.Yellow)
+		default:
+			println("gui: render: ignored command id=", cmd.Base.Type)
+			panic("microui command ignored")
 		}
 	}
 }
-
-const (
-	imageInvalid = iota
-	ImageButton
-	ImageButtonFocused
-	ImageButtonDisabled
-
-	// DirtBackground
-	ImageGuiDirtBackground
-	maxImages
-)
 
 // wrap gfx.Font.TextWidth
 func text_width(font any, str *c.ConstChar, len c.Int) c.Int {

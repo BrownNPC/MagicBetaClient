@@ -512,13 +512,15 @@ void mu_draw_rect(mu_Context *ctx, mu_Rect rect, mu_Color color) {
   }
 }
 
-void mu_draw_image(mu_Context *ctx, mu_Rect rect, int id) {
+void mu_draw_image(mu_Context *ctx, mu_Rect rect, int id, mu_Color tint, float rotation) {
   mu_Command *cmd;
   rect = intersect_rects(rect, mu_get_clip_rect(ctx));
   if (rect.w > 0 && rect.h > 0) {
     cmd = mu_push_command(ctx, MU_COMMAND_IMAGE, sizeof(mu_ImageCommand));
     cmd->image.rect = rect;
     cmd->image.id= id;
+    cmd->image.tint = tint;
+    cmd->image.rotation = rotation;
   }
 };
 
@@ -542,6 +544,15 @@ void mu_draw_box(mu_Context *ctx, mu_Rect rect, mu_Color color) {
   mu_draw_rect(ctx, mu_rect(rect.x + rect.w - 1, rect.y, 1, rect.h), color);
 }
 
+void mu_draw_text_overlay(mu_Context *ctx, mu_Font font, mu_Vec2 pos, const char *str, int len, float rotation, mu_Color tint){
+    mu_Command *cmd;
+    if (len < 0) { len = strlen(str); }
+    cmd = mu_push_command(ctx, MU_COMMAND_TEXT_OVERLAY, sizeof(mu_TextOverlayCommand) + len);
+    memcpy(cmd->text.str, str, len);
+    cmd->textOverlay.pos = pos;
+    cmd->textOverlay.tint = tint;
+    cmd->textOverlay.font = font;
+}
 
 void mu_draw_text(mu_Context *ctx, mu_Font font, const char *str, int len,
   mu_Vec2 pos, mu_Color color)
