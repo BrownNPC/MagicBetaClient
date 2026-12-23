@@ -6,8 +6,10 @@ import (
 	"mbc/gui"
 	mu "mbc/gui/microui"
 	"mbc/sdl"
+	"mbc/sound"
 
 	_ "mbc/dbg"
+
 	"solod.dev/so/c"
 )
 
@@ -27,6 +29,7 @@ func AppInit(appState *any, argc c.Int, argv **c.Char) sdl.AppResult {
 
 func AppIterate(appState any) sdl.AppResult {
 	gui.Iterate()
+	_ = sound.SoundID(1)
 
 	gfx.BeginDrawing()
 	gfx.Clear(gfx.White)
@@ -50,7 +53,7 @@ func AppIterate(appState any) sdl.AppResult {
 				println("joiin")
 			}
 			gui.Button("Options", mu.OptNointeract)
-			if gui.Button("Quit", 0){
+			if gui.Button("Quit", 0) {
 				println("quit")
 			}
 			mu.LayoutEndColumn(gui.Ctx)

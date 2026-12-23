@@ -11,12 +11,12 @@ import (
 
 var textures maps.Map[ID, gfx.Texture]
 
-var storage *sdl.Storage
+var Storage *sdl.Storage
 
 func init() {
 	textures = maps.New[ID, gfx.Texture](mem.System, 100)
-	storage = sdl.OpenTitleStorage(string(rune(0)), 0)
-	if storage == nil {
+	Storage = sdl.OpenTitleStorage(string(rune(0)), 0)
+	if Storage == nil {
 		panic(sdl.GetErrorMsg())
 	}
 }
@@ -46,16 +46,16 @@ func GetTexture(id ID) gfx.Texture {
 		return t
 	}
 	for range 5 {
-		if sdl.StorageReady(storage) {
+		if sdl.StorageReady(Storage) {
 			break
 		}
 		time.Sleep(time.Millisecond)
 	}
-	if !sdl.StorageReady(storage) {
+	if !sdl.StorageReady(Storage) {
 		panic("Storage not ready in time")
 	}
 
-	t := gfx.LoadTexture(storage, "assets"+IDToString(id))
+	t := gfx.LoadTexture(Storage, "assets"+IDToString(id))
 	textures.Set(id, t)
 	return t
 }

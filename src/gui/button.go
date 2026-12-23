@@ -65,7 +65,6 @@ func Button(Label string, opt c.Int) bool {
 	}
 	drawButtonBackground(r.Gfx(), btnState)
 	drawButtonText(Label, r, btnState)
-	// mu.DrawFocusRing(Ctx, id, r)
 	return res != 0
 }
 func drawButtonText(text string, rect mu.Rect, btnState int32) {

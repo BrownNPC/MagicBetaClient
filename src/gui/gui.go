@@ -142,11 +142,19 @@ func Begin() c.Int {
 }
 func EndWindow() { mu.EndWindow(Ctx) }
 
+// used to check if a control was navigated onto,
+// so that we can play the navigate sound.
+var lastKbFocus c.UInt
+
 // End renders the GUI onto the screen using gfx library.
 func End() {
 	mu.EndWindow(Ctx) // close root window
 	mu.End(Ctx)
 	render()
+
+	if Ctx.KbActive != 0 && Ctx.KbFocus != 0 && Ctx.KbFocus != lastKbFocus {
+	}
+	lastKbFocus = Ctx.KbFocus
 }
 
 func render() {
