@@ -40,6 +40,7 @@ func MeasureSrcRect(texture ID, src, baseLine gfx.Rectangle) gfx.Rectangle {
 	scale := ScaleForTexture(texture, baseLine)
 	return src.Scale(scale)
 }
+func GetFile(id ID, mode string) *sdl.IOStream { return sdl.IOFromFile("assets"+IDToString(id), mode) }
 
 func GetTexture(id ID) gfx.Texture {
 	if t := textures.Get(id); t.ID != 0 {
