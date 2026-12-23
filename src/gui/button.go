@@ -4,6 +4,7 @@ import (
 	"mbc/asset"
 	"mbc/gfx"
 	mu "mbc/gui/microui"
+	"mbc/sound"
 
 	"solod.dev/so/c"
 )
@@ -65,6 +66,9 @@ func Button(Label string, opt c.Int) bool {
 	}
 	drawButtonBackground(r.Gfx(), btnState)
 	drawButtonText(Label, r, btnState)
+	if res != 0 {
+		sound.PlaySound(sound.RandomClick)
+	}
 	return res != 0
 }
 func drawButtonText(text string, rect mu.Rect, btnState int32) {

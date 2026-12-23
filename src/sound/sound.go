@@ -27,15 +27,15 @@ func init() {
 	if !mix.Init() {
 		panic("failed to init SDL_mixer:" + sdl.GetErrorMsg())
 	}
-	spec := sdl.AudioSpec{Format: sdl.AUDIO_S16, Channels: 2, Freq: 11025}
+	spec := sdl.AudioSpec{Format: sdl.AUDIO_S16, Channels: 2, Freq: 22050}
 	mixer = mix.CreateMixerDevice(sdl.AUDIO_DEVICE_DEFAULT_PLAYBACK, any(spec).(*mix.AudioSpec))
 	if mixer == nil {
 		panic("failed to init mixer device:" + sdl.GetErrorMsg())
 	}
 
+	// target format to convert the sounds into
 	var target sdl.AudioSpec
 	mix.GetMixerFormat(mixer, any(target).(*mix.AudioSpec))
-	target.Format = sdl.AUDIO_U8
 	target.Channels = 1
 
 	buf := slices.Make[byte](mem.System, 1024*128)
@@ -74,8 +74,9 @@ func convert_sounds(buf []byte, target sdl.AudioSpec) {
 	}
 }
 
+// PlaySound: fire and forget
 func PlaySound(s SoundID) {
-	
+	mix.PlayAudio(mixer, loaded_audio[s])
 }
 
 func init_sound_paths_table() {
