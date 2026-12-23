@@ -702,8 +702,10 @@ void mu_draw_text_overlay(mu_Context *ctx, mu_Font font, mu_Vec2 pos, const char
     mu_Command *cmd;
     if (len < 0) { len = strlen(str); }
     cmd = mu_push_command(ctx, MU_COMMAND_TEXT_OVERLAY, sizeof(mu_TextOverlayCommand) + len);
-    memcpy(cmd->text.str, str, len);
+    memcpy(cmd->textOverlay.str, str, len);
+    cmd->textOverlay.str[len] = '\0';
     cmd->textOverlay.pos = pos;
+    cmd->textOverlay.rotation = rotation;
     cmd->textOverlay.tint = tint;
     cmd->textOverlay.font = font;
 }

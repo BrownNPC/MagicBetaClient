@@ -137,7 +137,7 @@ typedef struct { mu_BaseCommand base; mu_Rect rect; mu_Color color; } mu_RectCom
 typedef struct { mu_BaseCommand base; mu_Rect src, dest; int id; mu_Color tint; float rotation; } mu_ImageCommand;
 typedef struct { mu_BaseCommand base; mu_Rect src, dest; int tileScale; int id; mu_Color tint; } mu_ImageTiledCommand;
 typedef struct { mu_BaseCommand base; mu_Font font; mu_Vec2 pos; mu_Color color; char str[1]; } mu_TextCommand;
-typedef struct { mu_BaseCommand base; mu_Font font; mu_Vec2 pos; mu_Color tint; float rotation; } mu_TextOverlayCommand;
+typedef struct { mu_BaseCommand base; mu_Font font; mu_Vec2 pos; mu_Color tint; float rotation; char str[1];} mu_TextOverlayCommand;
 typedef struct { mu_BaseCommand base; mu_Rect rect; int id; mu_Color color; } mu_IconCommand;
 
 typedef union {

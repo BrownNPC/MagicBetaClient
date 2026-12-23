@@ -210,6 +210,20 @@ func render() {
 				int32(cmd.Tiles.TileScale)*Scale,
 				cmd.Tiles.Tint.Gfx(),
 			)
+		case mu.CommandTextOverlay:
+			txtOv := &cmd.TextOverlay
+			var str string
+			char := &txtOv.Str[0]
+			str = c.String(char)
+			gfx.DrawText(*cmd.TextOverlay.Font.(*gfx.MinecraftFont),
+				str,
+				gfx.Vector2D{
+					X: float32(txtOv.Pos.X * c.Int(Scale)),
+					Y: float32(txtOv.Pos.Y * c.Int(Scale))},
+				float32(Scale),
+				txtOv.Rotation,
+				txtOv.Tint.Gfx(),
+			)
 		default:
 			println("gui: render: ignored command id=", cmd.Base.Type)
 			panic("microui command ignored")

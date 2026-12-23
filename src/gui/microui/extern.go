@@ -179,6 +179,7 @@ type TextOverlayCommand struct {
 	Pos Vec2 `c:"pos"`
 	Tint Color `c:"tint"`
 	Rotation float32 `c:"rotation"`
+	Str [1]c.Char `c:"str"`
 }
 
 //so:extern mu_IconCommand
