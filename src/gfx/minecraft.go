@@ -66,6 +66,12 @@ func (f MinecraftFont) Unload() {
 	}
 }
 
+func GetTextSize(fnt MinecraftFont, text []rune) Rectangle {
+	return Rectangle{
+		H: int32(fnt.textHeight),
+		W: int32(GetTextWidth(fnt, text)),
+	}
+}
 func GetTextHeight(fnt MinecraftFont) int { return fnt.textHeight }
 func GetTextWidth(fnt MinecraftFont, text []rune) int {
 	c.Raw(`TracyCZoneN(ctx,"GetTextWidth",1);`)

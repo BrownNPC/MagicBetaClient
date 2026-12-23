@@ -34,14 +34,27 @@ func AppIterate(appState any) sdl.AppResult {
 	gfx.DrawText(gfx.DefaultFont, "Hello", gfx.V2(100, 100), 2, 0, gfx.Red)
 	c.Raw(`TracyCZoneN(ctx,"Imgui",1);`)
 	if gui.Begin() != 0 {
-		if mu.ButtonEx(gui.Ctx, "Heloo", 0, 0) != 0 {
-		}
 		if gui.BeginDirtWindow() != 0 {
-			lay := []c.Int{200}
-			mu.LayoutRow(gui.Ctx, 1, &lay[0], 20)
-			gui.Button("Play", mu.OptAligncenter)
-			gui.Button("Connect", mu.OptNointeract)
-			gui.Button("Options", mu.OptAligncenter)
+			gui.MinecraftLogo("MyBallsium")
+
+			menu := mu.Rect{W: 200,
+				// H: 3 buttons * 20px + 2 gaps of 4px
+				H: (3*20 + 2*4)}.
+				Anchor2(gui.UI, 50, 55)
+			mu.LayoutSetNext(gui.Ctx, menu, 0)
+
+			mu.LayoutBeginColumn(gui.Ctx)
+			var width c.Int = -1
+			mu.LayoutRow(gui.Ctx, 1, &width, 20)
+			if gui.Button("Join Server", 0) {
+				println("joiin")
+			}
+			gui.Button("Options", mu.OptNointeract)
+			if gui.Button("Quit", 0){
+				println("quit")
+			}
+			mu.LayoutEndColumn(gui.Ctx)
+
 			gui.EndWindow()
 		}
 

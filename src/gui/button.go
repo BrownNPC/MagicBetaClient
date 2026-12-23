@@ -28,10 +28,10 @@ func get_control_state(id c.UInt) ControlState {
 	return ControlStateBase
 }
 
-func Button(Label string, opt c.Int) c.Int {
+// Button draws a Minecraft button with center aligned text.
+func Button(Label string, opt c.Int) bool {
 	var res, kf c.Int
 	id := mu.GetId(Ctx, []byte(Label), c.Int(len(Label)))
-
 	r := mu.LayoutNext(Ctx)
 	mu.UpdateControl(Ctx, id, r, opt)
 	kf = mu.KbControl(Ctx, id, r, opt)
@@ -65,24 +65,23 @@ func Button(Label string, opt c.Int) c.Int {
 	}
 	drawButtonBackground(r.Gfx(), btnState)
 	drawButtonText(Label, r, btnState)
-	mu.DrawFocusRing(Ctx, id, r)
-	return res
+	// mu.DrawFocusRing(Ctx, id, r)
+	return res != 0
 }
 func drawButtonText(text string, rect mu.Rect, btnState int32) {
 	runes := []rune(text)
-	var pos mu.Vec2
 	fnt := Ctx.Style.Font.(*gfx.MinecraftFont)
-	tw := gfx.GetTextWidth(*fnt, runes)
 	mu.PushClipRect(Ctx, rect)
-	pos.Y = rect.Y + (rect.H-c.Int(gfx.GetTextHeight(*fnt)))/2
-	pos.X = rect.X + (rect.W-c.Int(tw))/2
+	txtBox := mu.NewRectGfx(gfx.GetTextSize(*fnt, runes)).
+		Anchor(rect, 50, 50)
+	var txtPos mu.Vec2 = txtBox.Position()
 
-	var textColor gfx.Color
 	const (
 		ButtonStateDisabled = iota
 		ButtonStateBase
 		ButtonStateHovered
 	)
+	var textColor gfx.Color
 	switch btnState {
 	case ButtonStateDisabled:
 		textColor = gfx.Gray
@@ -92,14 +91,11 @@ func drawButtonText(text string, rect mu.Rect, btnState int32) {
 		textColor = gfx.Yellow
 	}
 
-	pos.X += 1
-	pos.Y += 1
 	// draw shadow
-	mu.DrawText(Ctx, fnt, text, c.Int(len(text)), pos, mu.NewColorGfx(textColor.Darken()))
-	pos.X -= 1
-	pos.Y -= 1
+	shadowPos := txtPos.Add(1)
+	mu.DrawText(Ctx, fnt, text, c.Int(len(text)), shadowPos, mu.NewColorGfx(textColor.Darken()))
 	// draw actual text
-	mu.DrawText(Ctx, fnt, text, c.Int(len(text)), pos, mu.NewColorGfx(textColor))
+	mu.DrawText(Ctx, fnt, text, c.Int(len(text)), txtPos, mu.NewColorGfx(textColor))
 	mu.PopClipRect(Ctx)
 }
 

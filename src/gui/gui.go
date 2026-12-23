@@ -13,29 +13,22 @@ import (
 var (
 	Ctx   *mu.Context = new(mu.Context)
 	Scale int32       = 1
-	Base              = gfx.Rectangle{W: 320, H: 180}
-)
-
-const (
-	MaxAutoScale = 3
+	// Base virtual resolution
+	Base               = gfx.Rectangle{W: 320, H: 240}
+	UI   gfx.Rectangle // actual canvas in UI units
 )
 
 func calculateGuiScale(screen gfx.Rectangle) {
 	if screen.W <= 0 || screen.H <= 0 {
 		return
 	}
-
-	var scale int32
-	sx := screen.W / Base.W
-	sy := screen.H / Base.H
-
-	scale = min(sx, sy)
-
-	scale = max(1, scale)
-	Scale = min(scale, MaxAutoScale)
+	Scale = max(1, min(screen.W/Base.W, screen.H/Base.H))
+	// round up so the canvas always covers the whole screen
+	UI = gfx.Rectangle{
+		W: (screen.W + Scale - 1) / Scale,
+		H: (screen.H + Scale - 1) / Scale,
+	}
 }
-
-const MinLogicalW, MinLogicalH = 480, 270
 
 var ButtonMap [256]c.Int
 
@@ -136,7 +129,7 @@ func Begin() c.Int {
 		rootFlags := mu.OptNotitle | mu.OptNoclose | mu.OptNoresize | mu.OptNointeract
 		container := mu.GetContainer(Ctx, "RootWindow")
 		if container != nil {
-			container.Rect = mu.NewRect(0, 0, c.Int(gfx.Screen.W), c.Int(gfx.Screen.H))
+			container.Rect = mu.NewRect(0, 0, c.Int(UI.W), c.Int(UI.H))
 		}
 		prev := *Ctx.Style
 		Ctx.Style.Colors[mu.ColorWindowbg] = mu.NewColor(0, 0, 0, 0)

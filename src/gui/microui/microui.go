@@ -15,6 +15,24 @@ func (col Rect) Scale(Scale c.Int) Rect {
 		W: col.W * c.Int(Scale), H: col.H * c.Int(Scale),
 	}
 }
+
+// Anchor takes in a parent gfx.Rectangle and two percentages
+// and returns the anchored rectangle.
+func (r Rect) Anchor2(gfx_parent gfx.Rectangle, anchorX, anchorY c.Int) Rect {
+	parent := NewRectGfx(gfx_parent)
+	return r.Anchor(parent, anchorX, anchorY)
+}
+
+// Anchor takes in a parent rectangle and two percentages
+// and returns the anchored rectangle.
+func (r Rect) Anchor(parent Rect, anchorX, anchorY c.Int) Rect {
+	r.X = parent.X + ((parent.W-r.W)*anchorX)/100
+	r.Y = parent.Y + ((parent.H-r.H)*anchorY)/100
+	return r
+}
+func (v Vec2) Add(V c.Int) Vec2 { return Vec2{X: v.X + V, Y: v.Y + V} }
+func (r Rect) Position() Vec2   { return Vec2{r.X, r.Y} }
+
 func (col Rect) Gfx() gfx.Rectangle      { return c.Bitcast[gfx.Rectangle](col) }
 func (col Color) Gfx() gfx.Color         { return c.Bitcast[gfx.Color](col) }
 func NewRectGfx(rect gfx.Rectangle) Rect { return c.Bitcast[Rect](rect) }

@@ -13,7 +13,7 @@ func BeginDirtWindow() c.Int {
 	container := mu.GetContainer(Ctx, "gui.Background")
 
 	// scale window to screen size
-	screen := mu.NewRectGfx(gfx.Screen)
+	screen := mu.NewRectGfx(UI)
 	if container != nil {
 		container.Rect = screen
 	}

@@ -84,6 +84,14 @@ type Rectangle struct{ X, Y, W, H int32 }
 
 func (r Rectangle) Scale(s int32) Rectangle { return NewRectangle(r.X*s, r.Y*s, r.W*s, r.H*s) }
 
+// Anchor takes in a parent rectangle and two percentages
+// and returns the anchored rectangle.
+func (r Rectangle) Anchor(parent Rectangle, anchorX, anchorY int32) Rectangle {
+	r.X = parent.X + ((parent.W-r.W)*anchorX)/100
+	r.Y = parent.Y + ((parent.H-r.H)*anchorY)/100
+	return r
+}
+
 type Texture struct {
 	Width, Height int32
 	ID            int
