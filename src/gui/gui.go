@@ -6,6 +6,7 @@ import (
 	"mbc/gfx"
 	mu "mbc/gui/microui"
 	"mbc/sdl"
+	"mbc/sound"
 
 	"solod.dev/so/c"
 )
@@ -153,6 +154,7 @@ func End() {
 	render()
 
 	if Ctx.KbActive != 0 && Ctx.KbFocus != 0 && Ctx.KbFocus != lastKbFocus {
+		sound.PlaySound(sound.WoodClick)
 	}
 	lastKbFocus = Ctx.KbFocus
 }

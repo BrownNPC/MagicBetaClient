@@ -14,11 +14,22 @@ type SoundID int
 
 const (
 	RandomClick SoundID = iota
+	WoodClick
 	MAX_SOUNDS
 )
 
-var sound_asset_ids [MAX_SOUNDS]asset.ID
-var loaded_audio [MAX_SOUNDS]*mix.Audio
+type soundConfig struct {
+	ID      asset.ID
+	Preload bool // whether to load the sound into memory or to stream it.
+}
+
+func init_sound_paths_table() {
+	sound_configs[RandomClick] = soundConfig{asset.Newsound_random_click, true}
+	sound_configs[WoodClick] = soundConfig{asset.Newsound_random_wood_click, true}
+}
+
+var sound_configs [MAX_SOUNDS]soundConfig
+var loaded_sound [MAX_SOUNDS]*mix.Audio
 
 var mixer *mix.Mixer
 
@@ -46,8 +57,12 @@ func init() {
 
 func convert_sounds(buf []byte, target sdl.AudioSpec) {
 	for soundID := range SoundID(MAX_SOUNDS) {
-		assetID := sound_asset_ids[soundID]
-		io := asset.GetFile(assetID, "rb")
+		cfg := sound_configs[soundID]
+		if !cfg.Preload {
+			continue
+		}
+		// assetID := sound_asset_ids[soundCfg]
+		io := asset.GetFile(cfg.ID, "rb")
 		dec := mix.CreateAudioDecoder_IO(any(io).(*mix.IOStream), true, 0)
 		if dec == nil {
 			panic("failed to create audio decoder" + sdl.GetErrorMsg())
@@ -66,19 +81,19 @@ func convert_sounds(buf []byte, target sdl.AudioSpec) {
 			panic("sound cut off: the loaded sound was larger than what the buffer could hold.")
 		}
 
-		loaded_audio[soundID] =
+		loaded_sound[soundID] =
 			mix.LoadRawAudio(mixer, &buf[0], c.Size(total), any(target).(*mix.AudioSpec))
-		if loaded_audio[soundID] == nil {
-			c.Assert(loaded_audio[soundID] != nil, "loaded audio was nil")
+		if loaded_sound[soundID] == nil {
+			c.Assert(loaded_sound[soundID] != nil, "loaded audio was nil")
 		}
 	}
 }
 
 // PlaySound: fire and forget
 func PlaySound(s SoundID) {
-	mix.PlayAudio(mixer, loaded_audio[s])
-}
-
-func init_sound_paths_table() {
-	sound_asset_ids[RandomClick] = asset.Newsound_random_click
+	if sound_configs[s].Preload {
+		mix.PlayAudio(mixer, loaded_sound[s])
+	} else {
+		// TODO: handle sounds that must be streamed from disk.
+	}
 }
