@@ -196,6 +196,7 @@ func render() {
 				gfx.Vector2D{
 					X: float32(txt.Pos.X * c.Int(Scale)),
 					Y: float32(txt.Pos.Y * c.Int(Scale))},
+				gfx.Vector2D{},
 				float32(Scale),
 				0, // rotation
 				c.Bitcast[gfx.Color](txt.Color))
@@ -212,15 +213,17 @@ func render() {
 			)
 		case mu.CommandTextOverlay:
 			txtOv := &cmd.TextOverlay
-			var str string
-			char := &txtOv.Str[0]
-			str = c.String(char)
-			gfx.DrawText(*cmd.TextOverlay.Font.(*gfx.MinecraftFont),
+			str := c.String(&txtOv.Str[0])
+			s := txtOv.Scale * float32(Scale) // the size the text is actually drawn at
+			gfx.DrawText(*txtOv.Font.(*gfx.MinecraftFont),
 				str,
 				gfx.Vector2D{
 					X: float32(txtOv.Pos.X * c.Int(Scale)),
 					Y: float32(txtOv.Pos.Y * c.Int(Scale))},
-				float32(Scale),
+				gfx.Vector2D{
+					X: float32(txtOv.Origin.X) * s, // was * Scale only
+					Y: float32(txtOv.Origin.Y) * s},
+				s,
 				txtOv.Rotation,
 				txtOv.Tint.Gfx(),
 			)

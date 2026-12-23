@@ -698,15 +698,17 @@ void mu_draw_box(mu_Context *ctx, mu_Rect rect, mu_Color color) {
   mu_draw_rect(ctx, mu_rect(rect.x + rect.w - 1, rect.y, 1, rect.h), color);
 }
 
-void mu_draw_text_overlay(mu_Context *ctx, mu_Font font, mu_Vec2 pos, const char *str, int len, float rotation, mu_Color tint){
+void mu_draw_text_overlay(mu_Context *ctx, mu_Font font, mu_Vec2 pos, const char *str, int len, mu_Vec2 origin, float rotation, float scale, mu_Color tint){
     mu_Command *cmd;
     if (len < 0) { len = strlen(str); }
     cmd = mu_push_command(ctx, MU_COMMAND_TEXT_OVERLAY, sizeof(mu_TextOverlayCommand) + len);
     memcpy(cmd->textOverlay.str, str, len);
     cmd->textOverlay.str[len] = '\0';
     cmd->textOverlay.pos = pos;
+    cmd->textOverlay.scale = scale;
     cmd->textOverlay.rotation = rotation;
     cmd->textOverlay.tint = tint;
+    cmd->textOverlay.origin = origin;
     cmd->textOverlay.font = font;
 }
 

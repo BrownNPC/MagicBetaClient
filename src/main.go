@@ -34,11 +34,10 @@ func AppIterate(appState any) sdl.AppResult {
 	gfx.BeginDrawing()
 	gfx.Clear(gfx.White)
 
-	gfx.DrawText(gfx.DefaultFont, "Hello", gfx.V2(100, 100), 2, 0, gfx.Red)
 	c.Raw(`TracyCZoneN(ctx,"Imgui",1);`)
 	if gui.Begin() != 0 {
 		if gui.BeginDirtWindow() != 0 {
-			gui.MinecraftLogo("MyBallsium")
+			gui.MinecraftLogo("Not Linear!")
 
 			menu := mu.Rect{W: 200,
 				// H: 3 buttons * 20px + 2 gaps of 4px

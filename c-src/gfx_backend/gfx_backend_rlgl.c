@@ -102,8 +102,8 @@ void DrawTexture(gfx_Texture texture, gfx_Rectangle source, gfx_Rectangle dest,
       bottomLeft = (gfx_Vector2D){x, y + dest.H};
       bottomRight = (gfx_Vector2D){x + dest.W, y + dest.H};
     } else {
-      float sinRotation = sinf(rotation * DEG2RAD);
-      float cosRotation = cosf(rotation * DEG2RAD);
+      float sinRotation = sinf(rotation * gfx_Tau);
+      float cosRotation = cosf(rotation * gfx_Tau);
       float x = dest.X;
       float y = dest.Y;
       float dx = -origin.X;

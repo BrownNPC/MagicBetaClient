@@ -178,7 +178,9 @@ type TextOverlayCommand struct {
 	Font any `c:"font"`
 	Pos Vec2 `c:"pos"`
 	Tint Color `c:"tint"`
+	Origin Vec2 `c:"origin"`
 	Rotation float32 `c:"rotation"`
+	Scale float32 `c:"scale"`
 	Str [1]c.Char `c:"str"`
 }
 
@@ -599,7 +601,7 @@ func DrawImageTiled(ctx *Context, src Rect, dest Rect, id c.Int, tileScale c.Int
 func DrawBox(ctx *Context, rect Rect, color Color)
 
 //so:extern mu_draw_text_overlay
-func DrawTextOverlay(ctx *Context, font any, pos Vec2, str string, len c.Int, rotation float32, tint Color)
+func DrawTextOverlay(ctx *Context, font any, pos Vec2, str string, len c.Int, origin Vec2, rotation float32, scale float32, tint Color)
 
 //so:extern mu_draw_text
 func DrawText(ctx *Context, font any, str string, len c.Int, pos Vec2, color Color)

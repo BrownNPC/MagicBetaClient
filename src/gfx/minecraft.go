@@ -132,7 +132,10 @@ func (color Color) Darken() Color {
 
 // rotation is in turns, clockwise. Device.DrawTexture must rotate about dst's
 // top-left corner.
-func DrawText(fnt MinecraftFont, text string, position Vector2D, scale, rotation float32, tint Color) {
+// DrawText draws text so that origin, measured in screen pixels from the top-left
+// of the scaled text block, lands on position. rotation is in turns, clockwise,
+// about that point.
+func DrawText(fnt MinecraftFont, text string, position, origin Vector2D, scale, rotation float32, tint Color) {
 	c.Raw(`TracyCZoneN(ctx,"DrawText",1);`)
 	defer c.Raw(`TracyCZoneEnd(ctx);`)
 	if len(text) == 0 {
@@ -142,21 +145,11 @@ func DrawText(fnt MinecraftFont, text string, position Vector2D, scale, rotation
 
 	cs := int32(fnt.textHeight)
 	lineH := float32(cs) * scale
+	size := int32(sdl.Roundf(lineH))
 
-	lines := 1
-	for _, r := range runes {
-		if r == '\n' {
-			lines++
-		}
-	}
-	hx := scale * float32(GetTextWidth(fnt, runes)) * 0.5 // block center, local space
-	hy := lineH * float32(lines) * 0.5
-
-	var sine, cos float32 = 0, 1 // unrotated fast path
-	if rotation != 0 {
-		sine = sdl.Sinf(rotation * Tau)
-		cos = sdl.Cosf(rotation * Tau)
-	}
+	// every glyph shares this pivot
+	pivotX := int32(sdl.Roundf(position.X))
+	pivotY := int32(sdl.Roundf(position.Y))
 
 	var lx, ly float32
 	for i := 0; i < len(runes); i++ {
@@ -191,14 +184,9 @@ func DrawText(fnt MinecraftFont, text string, position Vector2D, scale, rotation
 			Y: (ch / McFontGlyphsPerRow) * cs,
 			W: cs, H: cs,
 		}
-		dx, dy := lx-hx, ly-hy
-		dst := Rectangle{
-			X: int32(sdl.Roundf(position.X + hx + dx*cos - dy*sine)),
-			Y: int32(sdl.Roundf(position.Y + hy + dx*sine + dy*cos)),
-			W: int32(sdl.Roundf(lineH)),
-			H: int32(sdl.Roundf(lineH)),
-		}
-		DrawTextureEx(fnt.Atlas, src, dst, rotation, tint)
+		dst := Rectangle{X: pivotX, Y: pivotY, W: size, H: size}
+		glyphOrigin := Vector2D{X: origin.X - lx, Y: origin.Y - ly}
+		Device.DrawTexture(fnt.Atlas, src, dst, glyphOrigin, rotation, tint)
 
 		lx += float32(fnt.CharWidths[ch]) * scale
 	}

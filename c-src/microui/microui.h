@@ -137,7 +137,7 @@ typedef struct { mu_BaseCommand base; mu_Rect rect; mu_Color color; } mu_RectCom
 typedef struct { mu_BaseCommand base; mu_Rect src, dest; int id; mu_Color tint; float rotation; } mu_ImageCommand;
 typedef struct { mu_BaseCommand base; mu_Rect src, dest; int tileScale; int id; mu_Color tint; } mu_ImageTiledCommand;
 typedef struct { mu_BaseCommand base; mu_Font font; mu_Vec2 pos; mu_Color color; char str[1]; } mu_TextCommand;
-typedef struct { mu_BaseCommand base; mu_Font font; mu_Vec2 pos; mu_Color tint; float rotation; char str[1];} mu_TextOverlayCommand;
+typedef struct { mu_BaseCommand base; mu_Font font; mu_Vec2 pos; mu_Color tint; mu_Vec2 origin; float rotation, scale; char str[1];} mu_TextOverlayCommand;
 typedef struct { mu_BaseCommand base; mu_Rect rect; int id; mu_Color color; } mu_IconCommand;
 
 typedef union {
@@ -298,7 +298,7 @@ void mu_draw_rect(mu_Context *ctx, mu_Rect rect, mu_Color color);
 void mu_draw_image(mu_Context *ctx, mu_Rect src, mu_Rect dest, int id, mu_Color tint, float rotation) ;
 void mu_draw_image_tiled(mu_Context *ctx, mu_Rect src, mu_Rect dest, int id, int tileScale,mu_Color tint) ;
 void mu_draw_box(mu_Context *ctx, mu_Rect rect, mu_Color color);
-void mu_draw_text_overlay(mu_Context *ctx, mu_Font font, mu_Vec2 pos, const char *str, int len, float rotation, mu_Color tint);
+void mu_draw_text_overlay(mu_Context *ctx, mu_Font font, mu_Vec2 pos, const char *str, int len, mu_Vec2 origin ,float rotation, float scale, mu_Color tint);
 void mu_draw_text(mu_Context *ctx, mu_Font font, const char *str, int len, mu_Vec2 pos, mu_Color color);
 void mu_draw_icon(mu_Context *ctx, int id, mu_Rect rect, mu_Color color);
 
