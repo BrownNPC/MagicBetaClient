@@ -4,8 +4,12 @@ package asset
 import (
 	"mbc/gfx"
 	"mbc/sdl"
+
+	"solod.dev/so/bytes"
 	"solod.dev/so/maps"
 	"solod.dev/so/mem"
+	"solod.dev/so/slices"
+	"solod.dev/so/strings"
 	"solod.dev/so/time"
 )
 
@@ -59,4 +63,38 @@ func GetTexture(id ID) gfx.Texture {
 	t := gfx.LoadTexture(Storage, "assets"+IDToString(id))
 	textures.Set(id, t)
 	return t
+}
+func LoadRandomSplashText(a mem.Allocator) string {
+	size, ok := Storage.GetFileSize("assets/title/splashes.txt")
+	if !ok {
+		panic("LoadRandomSplashText: failed to get filesize: " + sdl.GetErrorMsg())
+	}
+	buf := slices.Make[byte](a, size)
+	defer slices.Free(a, buf)
+
+	if !Storage.ReadFile(buf, "assets/title/splashes.txt") {
+		panic("LoadRandomSplashText: failed to read file: " + sdl.GetErrorMsg())
+	}
+
+	const TotalSplashes = 226
+	n := sdl.Rand(TotalSplashes)
+
+	rd := buf
+	// Skip n lines
+	for range n {
+		nl := bytes.IndexByte(rd, '\n')
+		if nl == -1 {
+			rd = nil
+			break
+		}
+		rd = rd[nl+1:]
+	}
+
+	line := rd
+	if nl := bytes.IndexByte(line, '\n'); nl != -1 {
+		line = line[:nl]
+	}
+
+	line = bytes.TrimSpace(line)
+	return strings.Clone(a, string(line))
 }

@@ -18,8 +18,6 @@ func MinecraftLogo(Splash string) {
 	)
 	r := mu.LayoutNext(Ctx)
 
-	mu.DrawRect(Ctx, r, mu.NewColorGfx(gfx.Red))
-
 	as := asset.ScaleForTexture(asset.Title_mclogo, gfx.Rectangle{W: 256, H: 256})
 	dst1 := mu.Rect{W: 150, H: 45}.Anchor(r, 0, 0)
 	src1 := gfx.Rectangle{W: 155, H: 45}.Scale(as)
