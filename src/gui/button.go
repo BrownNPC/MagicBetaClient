@@ -63,6 +63,7 @@ func Button(Label string, opt c.Int) bool {
 	}
 	if opt&mu.OptNointeract != 0 {
 		btnState = ButtonStateDisabled
+		res = 0
 	}
 	drawButtonBackground(r.Gfx(), btnState)
 	drawButtonText(Label, r, btnState)

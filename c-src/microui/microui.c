@@ -186,13 +186,14 @@ static int kb_score(mu_KbItem *a, mu_KbItem *b, int key) {
   int q0 = horiz ? q.x : q.y, qlen = horiz ? q.w : q.h;
   int s0 = horiz ? p.y : p.x, slen = horiz ? p.h : p.w;
   int t0 = horiz ? q.y : q.x, tlen = horiz ? q.h : q.w;
-  int gap, side, same = a->root == b->root;
+  int gap, side;
+  int same_root = a->root == b->root, same_cnt = a->cnt == b->cnt;
   if (((q0 * 2 + qlen) - (p0 * 2 + plen)) * dir <= 0) { return -1; }
   gap = mu_max(0, dir > 0 ? q0 - (p0 + plen) : p0 - (q0 + qlen));
   side = mu_max(s0, t0) - mu_min(s0 + slen, t0 + tlen); /* < 0: they overlap */
   /* left/right stays on its row inside a window; up/down only changes
-  ** window when the two controls share a column */
-  if (side >= 0 && (horiz ? same : !same)) { return -1; }
+  ** window or panel when the two controls share a column */
+  if (side >= 0 && (horiz ? same_root : !same_cnt)) { return -1; }
   return gap * 32 + mu_max(0, side) * 64 +
          abs((t0 * 2 + tlen) - (s0 * 2 + slen)) / 4;
 }
@@ -203,11 +204,15 @@ static int kb_move(mu_Context *ctx, int cur, int key) {
   int i, best = -1, besttier = 0, bestscore = 0;
   for (i = 0; i < ctx->kb_count; i++) {
     mu_KbItem *b = &ctx->kb_items[i];
+    mu_KbItem seen;
     int score, tier;
     if (i == cur || (ctx->popup && b->root != ctx->popup)) { continue; }
     /* scrolled-out controls are only reachable from inside their container */
     if (b->cnt != a->cnt && !b->visible) { continue; }
-    score = kb_score(a, b, key);
+    /* coming from outside a panel, measure to the part that is on screen */
+    seen = *b;
+    if (b->cnt != a->cnt) { seen.rect = intersect_rects(b->rect, b->cnt->body); }
+    score = kb_score(a, &seen, key);
     if (score < 0) { continue; }
     /* finish the current panel first, then the window, then other windows */
     tier = b->root != a->root ? 2 : (a->cnt != a->root && b->cnt == a->cnt) ? 0 : 1;
@@ -1073,8 +1078,9 @@ static int utf8_prev(const char *buf, int i) {
 }
 
 
-int mu_textbox_raw(mu_Context *ctx, char *buf, int bufsz, int *index, mu_Id id, mu_Rect r,
-  int opt)
+/* input handling of a textbox without any drawing, for custom looking ones */
+int mu_textbox_update(mu_Context *ctx, char *buf, int bufsz, int *index,
+  mu_Id id, mu_Rect r, int opt)
 {
   int res = 0, kf, len;
   mu_update_control(ctx, id, r, opt | MU_OPT_HOLDFOCUS);
@@ -1126,6 +1132,14 @@ int mu_textbox_raw(mu_Context *ctx, char *buf, int bufsz, int *index, mu_Id id, 
       mu_set_focus(ctx, id);
     }
   }
+  return res;
+}
+
+
+int mu_textbox_raw(mu_Context *ctx, char *buf, int bufsz, int *index, mu_Id id, mu_Rect r,
+  int opt)
+{
+  int res = mu_textbox_update(ctx, buf, bufsz, index, id, r, opt);
 
   /* draw */
   mu_draw_control_frame(ctx, id, r, MU_COLOR_BASE, opt);

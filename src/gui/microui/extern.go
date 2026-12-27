@@ -663,6 +663,9 @@ func ButtonEx(ctx *Context, label string, icon c.Int, opt c.Int) c.Int
 //so:extern mu_checkbox
 func Checkbox(ctx *Context, label string, state *c.Int) c.Int
 
+//so:extern mu_textbox_update
+func TextboxUpdate(ctx *Context, buf *c.Char, bufsz c.Int, index *c.Int, id c.UInt, r Rect, opt c.Int) c.Int
+
 //so:extern mu_textbox_raw
 func TextboxRaw(ctx *Context, buf *c.Char, bufsz c.Int, index *c.Int, id c.UInt, r Rect, opt c.Int) c.Int
 

@@ -59,6 +59,11 @@ func init_key_map() {
 	KeyMap[sdl.SDLK_ESCAPE&0xff] = mu.KeyEscape
 }
 
+// UI units scrolled per mouse wheel notch
+const wheelStep = 24
+
+var scrollRemainder float32
+
 var textInputStarted bool
 
 func startTextInput(windowID c.UInt) {
@@ -105,6 +110,12 @@ func HandleEvents(ev *sdl.Event) {
 				mu.InputMousedown(Ctx, x, y, b)
 			}
 		}
+	case sdl.EVENT_MOUSE_WHEEL:
+		// keep the fraction, touchpads send steps smaller than one notch
+		scrollRemainder -= ev.Wheel.Y * wheelStep
+		pixels := c.Int(scrollRemainder)
+		scrollRemainder -= float32(pixels)
+		mu.InputScroll(Ctx, 0, pixels)
 	case sdl.EVENT_KEY_UP, sdl.EVENT_KEY_DOWN:
 		e := ev.Key
 		startTextInput(e.WindowID)
