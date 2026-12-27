@@ -30,7 +30,7 @@ func (state *AppState) MainMenu() {
 				state.editor.load(&state.serverlist, state.editor.selected)
 				state.Screen = SCREEN_SERVERLIST
 			}
-			if gui.Button("Options", 0) {
+			if gui.Button("Options", mu.OptNointeract) {
 				state.Screen = SCREEN_OPTIONS
 			}
 			if gui.Button("Quit", 0) {

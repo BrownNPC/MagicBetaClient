@@ -50,7 +50,7 @@ func (state *AppState) ServerListMenu() {
 			mu.DrawControlText(gui.Ctx, "Select Server", mu.LayoutNext(gui.Ctx), mu.ColorText, mu.OptAligncenter)
 
 			// left side: every server, in a scrolling list
-			gui.BeginScrollList("servers", mu.NewRect(box.X, box.Y+16, 140, 30*4))
+			gui.BeginScrollList("servers", mu.NewRect(box.X+145+12, box.Y+16, 140, 30*4))
 			for idx := range MAX_SERVERS_IN_LIST {
 				title, detail := list.ServerName[idx], list.ServerIP[idx]
 				if title == "" {
@@ -64,15 +64,15 @@ func (state *AppState) ServerListMenu() {
 			gui.EndScrollList()
 
 			// right side: edit the selected server
-			gui.PlaceNext(box, 145, 16, 155, 10)
+			gui.PlaceNext(box, 0, 16, 155, 10)
 			gui.Label("Name")
 			textbox(box, 26, ed.name[:], &ed.nameCursor)
 
-			gui.PlaceNext(box, 145, 46, 155, 10)
+			gui.PlaceNext(box, 0, 46, 155, 10)
 			gui.Label("Address")
 			textbox(box, 56, ed.address[:], &ed.addressCursor)
 
-			gui.PlaceNext(box, 145, 76, 155, 10)
+			gui.PlaceNext(box, 0, 76, 155, 10)
 			gui.Label("Password")
 			textbox(box, 86, ed.password[:], &ed.passwordCursor)
 
@@ -80,7 +80,7 @@ func (state *AppState) ServerListMenu() {
 			if ed.address[0] == 0 {
 				joinOpt = mu.OptNointeract
 			}
-			gui.PlaceNext(box, 145, 112, 155, 20)
+			gui.PlaceNext(box, 0, 112, 150, 20)
 			if gui.Button("Join", joinOpt) {
 				ed.save(list)
 				println("join", c.String(cstr(ed.address[:])))
@@ -99,7 +99,7 @@ func (state *AppState) ServerListMenu() {
 }
 
 func textbox(box mu.Rect, y c.Int, buf []byte, cursor *c.Int) {
-	gui.PlaceNext(box, 145, y, 155, 16)
+	gui.PlaceNext(box, 0, y, 150, 16)
 	gui.TextBox(buf, cursor)
 }
 
