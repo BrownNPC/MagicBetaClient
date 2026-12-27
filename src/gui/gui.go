@@ -152,20 +152,27 @@ func EndWindow() { mu.EndWindow(Ctx) }
 // so that we can play the navigate sound.
 var lastKbFocus c.UInt
 
-// set by End, read through EscapePressed during the next frame
-var escapePressed bool
+// popup or modal that was open last frame
+var lastPopup *mu.Container
 
-// EscapePressed reports whether Escape was pressed and no control used it.
-// A textbox being edited or an open popup takes it first.
-func EscapePressed() bool { return escapePressed }
+// EscapePressed reports whether Escape was pressed for the caller.
+// A textbox being edited takes it first. While a modal is open,
+// only calls between BeginModal and EndModal see it.
+func EscapePressed() bool {
+	if Ctx.KeyPressed&mu.KeyEscape == 0 || Ctx.Focus != 0 {
+		return false
+	}
+	if Ctx.Popup == nil {
+		return lastPopup == nil
+	}
+	return Ctx.Popup == mu.GetCurrentContainer(Ctx)
+}
 
 // End renders the GUI onto the screen using gfx library.
 func End() {
 	mu.EndWindow(Ctx) // close root window
-	pressed := Ctx.KeyPressed&mu.KeyEscape != 0 // mu.End clears this
 	mu.End(Ctx)
-	// only known after mu.End, which is where popups take Escape
-	escapePressed = pressed && Ctx.EscapeUsed == 0
+	lastPopup = Ctx.Popup
 	render()
 
 	if Ctx.KbActive != 0 && Ctx.KbFocus != 0 && Ctx.KbFocus != lastKbFocus {

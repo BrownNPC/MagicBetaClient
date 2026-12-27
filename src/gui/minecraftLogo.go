@@ -33,7 +33,7 @@ func MinecraftLogo(Splash string) {
 	t := float32(sdl.GetTicks()%1000) / 1000
 	wave := sdl.Sinf(t*gfx.Tau) * .1
 	textBox = textBox.Anchor(r.Gfx(), 85, 80)
-	txtScale := 1.5- sdl.Fabsf(wave) + .5
+	txtScale := 1.5 - sdl.Fabsf(wave) + .5
 
 	center := gfx.Rectangle{}.Anchor(r.Gfx(), 80, 75)
 	mu.DrawTextOverlay(Ctx, Ctx.Style.Font,

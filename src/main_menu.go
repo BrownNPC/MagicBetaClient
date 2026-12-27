@@ -7,6 +7,10 @@ import (
 	"solod.dev/so/c"
 )
 
+var (
+	confirmQuit bool
+)
+
 func (state *AppState) MainMenu() {
 	if gui.Begin() != 0 {
 		if gui.BeginDirtWindow() != 0 {
@@ -29,11 +33,23 @@ func (state *AppState) MainMenu() {
 				state.Screen = SCREEN_OPTIONS
 			}
 			if gui.Button("Quit", 0) {
-				state.ShouldQuit = true
+				confirmQuit = true
 			}
 			mu.LayoutEndColumn(gui.Ctx)
 
 			gui.EndWindow()
+		}
+		if confirmQuit && gui.BeginModal("Quit game?", 200, 60) {
+			var cols [2]c.Int = [2]c.Int{90, -1}
+			mu.LayoutRow(gui.Ctx, 2, &cols[0], 20)
+
+			if gui.Button("No", 0) || gui.EscapePressed() {
+				confirmQuit = false
+			}
+			if gui.Button("Yes", 0) {
+				state.ShouldQuit = true
+			}
+			gui.EndModal()
 		}
 		gui.End()
 	}
