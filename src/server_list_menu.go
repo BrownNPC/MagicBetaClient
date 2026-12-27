@@ -5,6 +5,7 @@ import (
 	mu "mbc/gui/microui"
 
 	"solod.dev/so/c"
+	"solod.dev/so/strings"
 	"solod.dev/so/net"
 )
 
@@ -86,14 +87,7 @@ func (state *AppState) ServerListMenu() {
 			gui.PlaceNext(box, 0, 112, 150, 20)
 			if gui.Button("Join", joinOpt) {
 				ed.save(list)
-				var raddr net.TCPAddr
-				raddr, ConnectionError = net.ResolveTCPAddr("tcp4", c.String(cstr(ed.address[:])))
-				if ConnectionError == nil {
-					if state.conn, ConnectionError =
-						net.DialTCP("tcp4", nil, &raddr); ConnectionError == nil {
-						state.Screen = SCREEN_INGAME
-					}
-				}
+				ConnectionError = state.establishSocket(ed)
 				if ConnectionError != nil {
 					gui.ShowModal("Connection Error")
 				}
@@ -106,28 +100,39 @@ func (state *AppState) ServerListMenu() {
 			}
 			if gui.BeginModal("Connection Error") {
 				width := c.Int(180)
-				mu.LayoutRow(gui.Ctx, 1, &width, 20) // Gives the auto-sized popup a non-zero size
+				mu.LayoutRow(gui.Ctx, 1, &width, 20)
 				mu.Label(gui.Ctx, "Connection failed.")
 				mu.Label(gui.Ctx, ConnectionError.Error())
 				if gui.Button("OK", 0) {
 					gui.Ctx.Popup.Open = 0
 				}
-				mu.EndPopup(gui.Ctx)
+				gui.EndModal()
 			}
 			gui.EndWindow()
 		}
-
-		// if ConnectionError != nil && gui.BeginModal("Connection failed\n", 200, 90) {
-		// 	width := c.Int(-1)
-		// 	mu.LayoutRow(gui.Ctx, 1, &width, 20)
-		// 	mu.Text(gui.Ctx, ConnectionError.Error())
-		// 	if gui.Button("OK", 0) {
-		// 		ConnectionError = nil
-		// 	}
-		// 	gui.EndModal()
-		// }
 		gui.End()
 	}
+}
+
+func (state *AppState) establishSocket(ed *ServerEditor) error {
+	hostname := c.String(cstr(ed.address[:]))
+	// check if hostname has port.
+	// If i does not then append ":25565"
+	if strings.LastIndexByte(hostname, ':') == -1 {
+		hostname += ":25565"
+	}
+
+	raddr, err := net.ResolveTCPAddr("tcp4", hostname)
+	if err != nil {
+		return err
+	}
+	state.conn, err = net.DialTCP("tcp4", nil, &raddr)
+	if err != nil {
+		return err
+	}
+	state.Screen = SCREEN_INGAME
+
+	return nil
 }
 
 func textbox(box mu.Rect, y c.Int, buf []byte, cursor *c.Int) {
