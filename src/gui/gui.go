@@ -108,7 +108,7 @@ func HandleEvents(ev *sdl.Event) {
 		e := ev.Key
 		startTextInput(e.WindowID)
 		// holding Escape must not back out of several screens
-		if e.Repeat && e.Key == sdl.SDLK_ESCAPE || e.Key == sdl.SDLK_RETURN {
+		if e.Repeat && (e.Key == sdl.SDLK_ESCAPE || e.Key == sdl.SDLK_RETURN) {
 			return
 		}
 		k := KeyMap[e.Key&0xff]
