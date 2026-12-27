@@ -8,8 +8,8 @@ import (
 	"mbc/sdl"
 
 	_ "mbc/dbg"
-
 	"solod.dev/so/c"
+	"solod.dev/so/net"
 	"solod.dev/so/mem"
 )
 
@@ -23,6 +23,8 @@ type AppState struct {
 
 	Screen int
 
+	conn       net.TCPConn
+
 	serverlist ServerListData
 	editor     ServerEditor
 	config     ConfigData
@@ -32,6 +34,7 @@ const (
 	SCREEN_MAINMENU = iota
 	SCREEN_OPTIONS
 	SCREEN_SERVERLIST
+	SCREEN_INGAME
 )
 
 var state AppState

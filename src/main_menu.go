@@ -7,10 +7,6 @@ import (
 	"solod.dev/so/c"
 )
 
-var (
-	showConfirmQuitModal bool
-)
-
 func (state *AppState) MainMenu() {
 	if gui.Begin() != 0 {
 		if gui.BeginDirtWindow() != 0 {
@@ -34,23 +30,23 @@ func (state *AppState) MainMenu() {
 				state.Screen = SCREEN_OPTIONS
 			}
 			if gui.Button("Quit", 0) {
-				showConfirmQuitModal = true
+				gui.ShowModal("Quit check")
 			}
 			mu.LayoutEndColumn(gui.Ctx)
 
+			if gui.BeginModal("Quit check") {
+				var width c.Int = 180
+				mu.LayoutRow(gui.Ctx, 1, &width, 20)
+				mu.Label(gui.Ctx, "Quit Game?")
+				if gui.Button("No", 0) {
+					gui.Ctx.Popup.Open = 0
+				}
+				if gui.Button("Yes", 0) {
+					state.ShouldQuit = true
+				}
+				gui.EndModal()
+			}
 			gui.EndWindow()
-		}
-		if showConfirmQuitModal && gui.BeginModal("Quit game?", 200, 60) {
-			var cols [2]c.Int = [2]c.Int{90, -1}
-			mu.LayoutRow(gui.Ctx, 2, &cols[0], 20)
-
-			if gui.Button("No", 0) || gui.EscapePressed() {
-				showConfirmQuitModal = false
-			}
-			if gui.Button("Yes", 0) {
-				state.ShouldQuit = true
-			}
-			gui.EndModal()
 		}
 		gui.End()
 	}

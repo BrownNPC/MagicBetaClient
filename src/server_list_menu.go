@@ -5,6 +5,7 @@ import (
 	mu "mbc/gui/microui"
 
 	"solod.dev/so/c"
+	"solod.dev/so/net"
 )
 
 // ServerEditor holds the selected server and its unsaved edits.
@@ -38,6 +39,8 @@ func (ed *ServerEditor) save(list *ServerListData) {
 	list.Sync()
 	ed.load(list, i) // show what was actually stored
 }
+
+var ConnectionError error
 
 func (state *AppState) ServerListMenu() {
 	if gui.Begin() != 0 {
@@ -83,7 +86,17 @@ func (state *AppState) ServerListMenu() {
 			gui.PlaceNext(box, 0, 112, 150, 20)
 			if gui.Button("Join", joinOpt) {
 				ed.save(list)
-				println("join", c.String(cstr(ed.address[:])))
+				var raddr net.TCPAddr
+				raddr, ConnectionError = net.ResolveTCPAddr("tcp4", c.String(cstr(ed.address[:])))
+				if ConnectionError == nil {
+					if state.conn, ConnectionError =
+						net.DialTCP("tcp4", nil, &raddr); ConnectionError == nil {
+						state.Screen = SCREEN_INGAME
+					}
+				}
+				if ConnectionError != nil {
+					gui.ShowModal("Connection Error")
+				}
 			}
 
 			gui.PlaceNext(box, 50, 172, 200, 20)
@@ -91,9 +104,28 @@ func (state *AppState) ServerListMenu() {
 				state.Screen = SCREEN_MAINMENU
 				ed.save(list)
 			}
-
+			if gui.BeginModal("Connection Error") {
+				width := c.Int(180)
+				mu.LayoutRow(gui.Ctx, 1, &width, 20) // Gives the auto-sized popup a non-zero size
+				mu.Label(gui.Ctx, "Connection failed.")
+				mu.Label(gui.Ctx, ConnectionError.Error())
+				if gui.Button("OK", 0) {
+					gui.Ctx.Popup.Open = 0
+				}
+				mu.EndPopup(gui.Ctx)
+			}
 			gui.EndWindow()
 		}
+
+		// if ConnectionError != nil && gui.BeginModal("Connection failed\n", 200, 90) {
+		// 	width := c.Int(-1)
+		// 	mu.LayoutRow(gui.Ctx, 1, &width, 20)
+		// 	mu.Text(gui.Ctx, ConnectionError.Error())
+		// 	if gui.Button("OK", 0) {
+		// 		ConnectionError = nil
+		// 	}
+		// 	gui.EndModal()
+		// }
 		gui.End()
 	}
 }
