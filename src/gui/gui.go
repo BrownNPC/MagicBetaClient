@@ -94,6 +94,7 @@ func HandleEvents(ev *sdl.Event) {
 			c.Int(e.Y)/c.Int(Scale))
 	case sdl.EVENT_MOUSE_BUTTON_DOWN, sdl.EVENT_MOUSE_BUTTON_UP:
 		e := ev.Button
+		startTextInput(e.WindowID)
 		b := ButtonMap[e.Button&0xff]
 		x, y := c.Int(e.X)/c.Int(Scale), c.Int(e.Y)/c.Int(Scale)
 		if b != 0 {
@@ -276,4 +277,9 @@ func text_width(font any, str *c.ConstChar, len c.Int) c.Int {
 func text_height(font any) c.Int {
 	fnt := font.(*gfx.MinecraftFont)
 	return c.Int(gfx.GetTextHeight(*fnt))
+}
+
+// place puts the next control at x, y inside box.
+func PlaceNext(box mu.Rect, x, y, w, h c.Int) {
+	mu.LayoutSetNext(Ctx, mu.NewRect(box.X+x, box.Y+y, w, h), 0)
 }

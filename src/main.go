@@ -24,12 +24,14 @@ type AppState struct {
 	Screen int
 
 	serverlist ServerListData
+	editor     ServerEditor
 	config     ConfigData
 }
 
 const (
 	SCREEN_MAINMENU = iota
 	SCREEN_OPTIONS
+	SCREEN_SERVERLIST
 )
 
 var state AppState
@@ -60,6 +62,8 @@ func AppIterate(appState any) sdl.AppResult {
 		state.MainMenu()
 	case SCREEN_OPTIONS:
 		state.OptionsMenu()
+	case SCREEN_SERVERLIST:
+		state.ServerListMenu()
 	}
 	c.Raw("TracyCZoneEnd(ctx);")
 

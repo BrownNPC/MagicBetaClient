@@ -8,7 +8,7 @@ import (
 )
 
 var (
-	confirmQuit bool
+	showConfirmQuitModal bool
 )
 
 func (state *AppState) MainMenu() {
@@ -27,24 +27,25 @@ func (state *AppState) MainMenu() {
 			mu.LayoutRow(gui.Ctx, 1, &width, 20)
 
 			if gui.Button("Join Server", 0) {
-				println("joiin")
+				state.editor.load(&state.serverlist, state.editor.selected)
+				state.Screen = SCREEN_SERVERLIST
 			}
 			if gui.Button("Options", 0) {
 				state.Screen = SCREEN_OPTIONS
 			}
 			if gui.Button("Quit", 0) {
-				confirmQuit = true
+				showConfirmQuitModal = true
 			}
 			mu.LayoutEndColumn(gui.Ctx)
 
 			gui.EndWindow()
 		}
-		if confirmQuit && gui.BeginModal("Quit game?", 200, 60) {
+		if showConfirmQuitModal && gui.BeginModal("Quit game?", 200, 60) {
 			var cols [2]c.Int = [2]c.Int{90, -1}
 			mu.LayoutRow(gui.Ctx, 2, &cols[0], 20)
 
 			if gui.Button("No", 0) || gui.EscapePressed() {
-				confirmQuit = false
+				showConfirmQuitModal = false
 			}
 			if gui.Button("Yes", 0) {
 				state.ShouldQuit = true

@@ -8,7 +8,7 @@ func (state *AppState) OptionsMenu() {
 			state.Screen = SCREEN_MAINMENU
 		}
 		if gui.BeginDirtWindow() != 0 {
-
+			
 			gui.EndWindow()
 		}
 		gui.End()
