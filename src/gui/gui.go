@@ -56,6 +56,7 @@ func init_key_map() {
 	KeyMap[sdl.SDLK_DOWN&0xff] = mu.KeyDown
 	KeyMap[sdl.SDLK_LEFT&0xff] = mu.KeyLeft
 	KeyMap[sdl.SDLK_RIGHT&0xff] = mu.KeyRight
+	KeyMap[sdl.SDLK_ESCAPE&0xff] = mu.KeyEscape
 }
 
 var textInputStarted bool
@@ -106,6 +107,10 @@ func HandleEvents(ev *sdl.Event) {
 	case sdl.EVENT_KEY_UP, sdl.EVENT_KEY_DOWN:
 		e := ev.Key
 		startTextInput(e.WindowID)
+		// holding Escape must not back out of several screens
+		if e.Repeat && e.Key == sdl.SDLK_ESCAPE {
+			return
+		}
 		k := KeyMap[e.Key&0xff]
 		if k != 0 {
 			if e.Type == sdl.EVENT_KEY_UP {
@@ -147,10 +152,20 @@ func EndWindow() { mu.EndWindow(Ctx) }
 // so that we can play the navigate sound.
 var lastKbFocus c.UInt
 
+// set by End, read through EscapePressed during the next frame
+var escapePressed bool
+
+// EscapePressed reports whether Escape was pressed and no control used it.
+// A textbox being edited or an open popup takes it first.
+func EscapePressed() bool { return escapePressed }
+
 // End renders the GUI onto the screen using gfx library.
 func End() {
 	mu.EndWindow(Ctx) // close root window
+	pressed := Ctx.KeyPressed&mu.KeyEscape != 0 // mu.End clears this
 	mu.End(Ctx)
+	// only known after mu.End, which is where popups take Escape
+	escapePressed = pressed && Ctx.EscapeUsed == 0
 	render()
 
 	if Ctx.KbActive != 0 && Ctx.KbFocus != 0 && Ctx.KbFocus != lastKbFocus {

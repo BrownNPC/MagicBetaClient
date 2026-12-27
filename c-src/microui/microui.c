@@ -282,10 +282,6 @@ static void kb_resolve(mu_Context *ctx) {
       ctx->kb_reveal = 1;
       cur = kb_find(ctx, ctx->kb_focus);
     }
-    if ((keys & MU_KEY_ESCAPE) && ctx->kb_active) {
-      ctx->kb_active = 0;
-      ctx->escape_used = 1;
-    }
   }
 
   if (ctx->kb_active) {
