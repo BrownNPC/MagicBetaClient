@@ -5,9 +5,7 @@ import (
 	"mbc/gfx"
 	_ "mbc/gfx"
 	"mbc/gui"
-	mu "mbc/gui/microui"
 	"mbc/sdl"
-	"mbc/sound"
 
 	_ "mbc/dbg"
 
@@ -19,53 +17,49 @@ import (
 var _ string
 
 type AppState struct {
+	ShouldQuit bool
+
 	SplashText string
+
+	Screen int
+
+	serverlist ServerListData
+	config     ConfigData
 }
+
+const (
+	SCREEN_MAINMENU = iota
+	SCREEN_OPTIONS
+)
 
 var state AppState
 
 func AppInit(appState *any, argc c.Int, argv **c.Char) sdl.AppResult {
 	gfx.Init("MagicBetaClient")
 	state.SplashText = asset.LoadRandomSplashText(mem.System)
+	userStorage := sdl.OpenUserStorage("BrownNPC", "MagicBetaClient", 0)
+	state.serverlist.init(userStorage)
+	state.config.init(userStorage)
 
 	return sdl.APP_CONTINUE
 }
 
 func AppIterate(appState any) sdl.AppResult {
+	if state.ShouldQuit {
+		return sdl.APP_SUCCESS
+	}
+
 	gui.Iterate()
-	_ = sound.SoundID(1)
 
 	gfx.BeginDrawing()
 	gfx.Clear(gfx.White)
 
 	c.Raw(`TracyCZoneN(ctx,"Imgui",1);`)
-	if gui.Begin() != 0 {
-		if gui.BeginDirtWindow() != 0 {
-			gui.MinecraftLogo(state.SplashText)
-
-			menu := mu.Rect{W: 200,
-				// H: 3 buttons * 20px + 2 gaps of 4px
-				H: (3*20 + 2*4)}.
-				Anchor2(gui.UI, 50, 55)
-
-			mu.LayoutSetNext(gui.Ctx, menu, 0)
-			mu.LayoutBeginColumn(gui.Ctx)
-			var width c.Int = -1
-			mu.LayoutRow(gui.Ctx, 1, &width, 20)
-
-			if gui.Button("Join Server", 0) {
-				println("joiin")
-			}
-			gui.Button("Options", mu.OptNointeract)
-			if gui.Button("Quit", 0) {
-				println("quit")
-			}
-			mu.LayoutEndColumn(gui.Ctx)
-
-			gui.EndWindow()
-		}
-
-		gui.End()
+	switch state.Screen {
+	case SCREEN_MAINMENU:
+		state.MainMenu()
+	case SCREEN_OPTIONS:
+		state.OptionsMenu()
 	}
 	c.Raw("TracyCZoneEnd(ctx);")
 

@@ -40,6 +40,11 @@ func (storage *Storage) GetFileSize(path string) (int, bool) {
 func (storage *Storage) ReadFile(buf []byte, path string) bool {
 	return ReadStorageFile(storage, path, unsafe.SliceData(buf), c.ULong(len(buf)))
 }
+
+// WriteFile will synchronously write a file from client memory into a storage container.
+func (storage *Storage) WriteFile(buf []byte, path string) bool {
+	return WriteStorageFile(storage, path, unsafe.SliceData(buf), c.ULong(len(buf)))
+}
 func IOFromByteSlice(buf []byte) *IOStream {
 	return IOFromMem(unsafe.SliceData(buf), c.Size(len(buf)))
 }

@@ -90,11 +90,12 @@ func LoadRandomSplashText(a mem.Allocator) string {
 		rd = rd[nl+1:]
 	}
 
+	// grab the line
 	line := rd
 	if nl := bytes.IndexByte(line, '\n'); nl != -1 {
 		line = line[:nl]
 	}
-
 	line = bytes.TrimSpace(line)
+
 	return strings.Clone(a, string(line))
 }
