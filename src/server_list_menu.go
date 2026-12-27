@@ -3,10 +3,11 @@ package SDL
 import (
 	"mbc/gui"
 	mu "mbc/gui/microui"
+	"mbc/sdl"
 
 	"solod.dev/so/c"
-	"solod.dev/so/strings"
 	"solod.dev/so/net"
+	"solod.dev/so/strings"
 )
 
 // ServerEditor holds the selected server and its unsaved edits.
@@ -40,8 +41,6 @@ func (ed *ServerEditor) save(list *ServerListData) {
 	list.Sync()
 	ed.load(list, i) // show what was actually stored
 }
-
-var ConnectionError error
 
 func (state *AppState) ServerListMenu() {
 	if gui.Begin() != 0 {
@@ -87,9 +86,11 @@ func (state *AppState) ServerListMenu() {
 			gui.PlaceNext(box, 0, 112, 150, 20)
 			if gui.Button("Join", joinOpt) {
 				ed.save(list)
-				ConnectionError = state.establishSocket(ed)
-				if ConnectionError != nil {
+				if state.ConnectionError = state.establishSocket(ed); state.ConnectionError != nil {
 					gui.ShowModal("Connection Error")
+				} else {
+					state.Game.init(&state.conn)
+					state.Screen = SCREEN_INGAME
 				}
 			}
 
@@ -102,7 +103,7 @@ func (state *AppState) ServerListMenu() {
 				width := c.Int(180)
 				mu.LayoutRow(gui.Ctx, 1, &width, 20)
 				mu.Label(gui.Ctx, "Connection failed.")
-				mu.Label(gui.Ctx, ConnectionError.Error())
+				mu.Label(gui.Ctx, state.ConnectionError.Error())
 				if gui.Button("OK", 0) {
 					gui.Ctx.Popup.Open = 0
 				}
@@ -130,8 +131,7 @@ func (state *AppState) establishSocket(ed *ServerEditor) error {
 	if err != nil {
 		return err
 	}
-	state.Screen = SCREEN_INGAME
-
+	sdl.Log("dialed: %s", hostname)
 	return nil
 }
 

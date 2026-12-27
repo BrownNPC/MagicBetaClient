@@ -2,7 +2,6 @@ package mc
 
 import (
 	_ "mbc/dbg"
-	"mbc/net"
 	"mbc/net/zlib"
 
 	"solod.dev/so/c"
@@ -38,7 +37,7 @@ func UnclampVelocity(vel int16) float32 {
 //
 // It returns (true,nil) if reading has finished.
 type Decoder interface {
-	Step(a mem.Allocator, rd *net.BufferedReader) (bool, error)
+	Step(a mem.Allocator, rd *BufferedReader) (bool, error)
 }
 
 // An encoder should block until everything has been written.
@@ -57,7 +56,7 @@ type String8Reader struct {
 
 func (s String8Reader) String() string { return string(s.buf) }
 
-func (s *String8Reader) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (s *String8Reader) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch s.stage {
 		case 0:
@@ -86,7 +85,7 @@ type String16Reader struct {
 
 func (s *String16Reader) Reset() { *s = String16Reader{} }
 
-func (s *String16Reader) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (s *String16Reader) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch s.stage {
 		case 0:
@@ -195,7 +194,7 @@ func (r *MetadataReader) Parse(e MobType) EntityMetadata {
 	return m
 }
 
-func (m *MetadataReader) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (m *MetadataReader) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	const (
 		READING_HEADER = iota
 		// STANDARD DATATYPES
@@ -263,7 +262,7 @@ type PacketKeepAlive struct {
 	_ byte
 }
 
-func (p *PacketKeepAlive) Step(mem.Allocator, *net.BufferedReader) (bool, error) {
+func (p *PacketKeepAlive) Step(mem.Allocator, *BufferedReader) (bool, error) {
 	return true, nil
 }
 
@@ -283,7 +282,7 @@ type ClientboundLogin struct {
 	stage int
 }
 
-func (p *ClientboundLogin) Step(_ mem.Allocator, r *net.BufferedReader) (bool, error) {
+func (p *ClientboundLogin) Step(_ mem.Allocator, r *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -341,7 +340,7 @@ type ClientboundPreLogin struct {
 	connectionHash String16Reader
 }
 
-func (p *ClientboundPreLogin) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundPreLogin) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	if ok, err := p.connectionHash.Step(a, rd); !ok {
 		return ok, err
 	}
@@ -365,7 +364,7 @@ type ClientboundSetSpawnPosition struct {
 	stage   int
 }
 
-func (p *ClientboundSetSpawnPosition) Step(_ mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundSetSpawnPosition) Step(_ mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -392,7 +391,7 @@ type ClientboundSetTime struct {
 	stage int
 }
 
-func (p *ClientboundSetTime) Step(_ mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundSetTime) Step(_ mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -420,7 +419,7 @@ type ClientboundSpawnMob struct {
 	stage     int
 }
 
-func (p *ClientboundSpawnMob) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundSpawnMob) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -480,7 +479,7 @@ type ClientboundEntityVelocity struct {
 	stage    int
 }
 
-func (p *ClientboundEntityVelocity) Step(_ mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundEntityVelocity) Step(_ mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -518,7 +517,7 @@ type ClientboundSetChunkVisibility struct {
 	stage int
 }
 
-func (p *ClientboundSetChunkVisibility) Step(_ mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundSetChunkVisibility) Step(_ mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -552,7 +551,7 @@ type ClientboundSpawnItem struct {
 	stage int
 }
 
-func (p *ClientboundSpawnItem) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundSpawnItem) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -620,7 +619,7 @@ type PacketDisconnect struct {
 	stage  int
 }
 
-func (p *PacketDisconnect) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *PacketDisconnect) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -649,7 +648,7 @@ type PacketPlayerPosition struct {
 	stage    int
 }
 
-func (p *PacketPlayerPosition) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *PacketPlayerPosition) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -706,7 +705,7 @@ type PacketPlayerRotation struct {
 	stage      int
 }
 
-func (p *PacketPlayerRotation) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *PacketPlayerRotation) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -752,7 +751,7 @@ type PacketPlayerPositionAndRotation struct {
 	stage      int
 }
 
-func (p *PacketPlayerPositionAndRotation) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *PacketPlayerPositionAndRotation) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -826,7 +825,7 @@ type ItemStack struct {
 	stage    int
 }
 
-func (p *ItemStack) Step(_ mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ItemStack) Step(_ mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -864,7 +863,7 @@ type ClientboundFillContainer struct {
 	stage int
 }
 
-func (p *ClientboundFillContainer) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundFillContainer) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -901,7 +900,7 @@ type ClientboundSetSlot struct {
 	stage    int
 }
 
-func (p *ClientboundSetSlot) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundSetSlot) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -929,7 +928,7 @@ type ClientboundGameEvent struct {
 	stage int
 }
 
-func (p *ClientboundGameEvent) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundGameEvent) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -950,7 +949,7 @@ type ClientboundEntityPosition struct {
 	stage    int
 }
 
-func (p *ClientboundEntityPosition) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundEntityPosition) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -992,7 +991,7 @@ type ClientboundEntityRotation struct {
 	stage    int
 }
 
-func (p *ClientboundEntityRotation) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundEntityRotation) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1027,7 +1026,7 @@ type ClientboundEntityPositionAndRotation struct {
 	stage    int
 }
 
-func (p *ClientboundEntityPositionAndRotation) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundEntityPositionAndRotation) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	p.Pos.nested = true
 	p.Rot.nested = true
 	for {
@@ -1056,7 +1055,7 @@ type ClientboundDespawnEntity struct {
 	stage    int
 }
 
-func (p *ClientboundDespawnEntity) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundDespawnEntity) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1076,7 +1075,7 @@ type ClientboundEntityEvent struct {
 	stage    int
 }
 
-func (p *ClientboundEntityEvent) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundEntityEvent) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1099,7 +1098,7 @@ type PacketPlayerMovment struct {
 	stage    int
 }
 
-func (p *PacketPlayerMovment) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *PacketPlayerMovment) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1129,7 +1128,7 @@ type ClientboundTeleportEntity struct {
 	stage      int
 }
 
-func (p *ClientboundTeleportEntity) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundTeleportEntity) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1183,7 +1182,7 @@ type ClientboundSetBlock struct {
 	stage int
 }
 
-func (p *ClientboundSetBlock) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundSetBlock) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1231,7 +1230,7 @@ type ClientboundSetMultipleBlocks struct {
 	stage         int
 }
 
-func (p *ClientboundSetMultipleBlocks) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundSetMultipleBlocks) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1289,7 +1288,7 @@ type ClientboundEntityMetadata struct {
 	stage    int
 }
 
-func (p *ClientboundEntityMetadata) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundEntityMetadata) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1334,7 +1333,7 @@ func (c *ClientboundChunk) Clone(a mem.Allocator) ClientboundChunk {
 	return c2
 }
 
-func (p *ClientboundChunk) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundChunk) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1384,7 +1383,6 @@ func (p *ClientboundChunk) Step(a mem.Allocator, rd *net.BufferedReader) (bool, 
 const CHUNK_SIZE_XZ = 16 // chunk width
 const CHUNK_SIZE_Y = 128 // chunk height
 const CHUNK_SIZE = CHUNK_SIZE_XZ * CHUNK_SIZE_XZ * CHUNK_SIZE_Y
-
 
 // A chunk containing blocks.
 // Different from the Chunk packet which contains compressed data.
@@ -1495,7 +1493,7 @@ type ClientboundIncrementStatistic struct {
 	stage       int
 }
 
-func (p *ClientboundIncrementStatistic) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundIncrementStatistic) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1524,7 +1522,7 @@ type ClientboundSpawnPlayer struct {
 	stage int
 }
 
-func (p *ClientboundSpawnPlayer) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundSpawnPlayer) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1587,7 +1585,7 @@ func (p *PacketChatMessage) Write(w io.Writer) error {
 	return nil
 }
 
-func (p *PacketChatMessage) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *PacketChatMessage) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1611,7 +1609,7 @@ type ClientboundSetEquipment struct {
 	stage int
 }
 
-func (p *ClientboundSetEquipment) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundSetEquipment) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1643,7 +1641,7 @@ type PacketAnimation struct {
 	stage     int
 }
 
-func (p *PacketAnimation) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *PacketAnimation) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1669,7 +1667,7 @@ type ClientboundWorldEvent struct {
 	stage   int
 }
 
-func (p *ClientboundWorldEvent) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundWorldEvent) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1706,7 +1704,7 @@ type ClientboundCollectItem struct {
 	stage               int
 }
 
-func (p *ClientboundCollectItem) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundCollectItem) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1729,7 +1727,7 @@ type ClientboundSetHealth struct {
 	stage  int
 }
 
-func (p *ClientboundSetHealth) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundSetHealth) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1756,7 +1754,7 @@ type ClientboundSpawnObject struct {
 	stage int
 }
 
-func (p *ClientboundSpawnObject) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundSpawnObject) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:
@@ -1819,7 +1817,7 @@ type ClientboundLightningBolt struct {
 	stage int
 }
 
-func (p *ClientboundLightningBolt) Step(a mem.Allocator, rd *net.BufferedReader) (bool, error) {
+func (p *ClientboundLightningBolt) Step(a mem.Allocator, rd *BufferedReader) (bool, error) {
 	for {
 		switch p.stage {
 		case 0:

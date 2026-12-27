@@ -140,6 +140,7 @@ func HandleEvents(ev *sdl.Event) {
 	}
 }
 func Begin() c.Int {
+	modalOpen = Ctx.Popup != nil && Ctx.Popup.Open != 0
 	mu.Begin(Ctx)
 
 	var res c.Int
@@ -164,6 +165,9 @@ func EndWindow() { mu.EndWindow(Ctx) }
 // so that we can play the navigate sound.
 var lastKbFocus c.UInt
 
+// was a modal on screen in the last frame
+var modalOpen bool
+
 // EscapePressed reports whether Escape was pressed for the caller.
 // A textbox being edited takes it first. While a modal is open,
 // only calls between BeginModal and EndModal see it.
@@ -171,16 +175,22 @@ func EscapePressed() bool {
 	if Ctx.KeyPressed&mu.KeyEscape == 0 || Ctx.Focus != 0 {
 		return false
 	}
-	return Ctx.Popup == mu.GetCurrentContainer(Ctx)
+	if Ctx.Popup != nil && Ctx.Popup == mu.GetCurrentContainer(Ctx) {
+		return true
+	}
+	return !modalOpen
 }
 
-// End renders the GUI onto the screen using gfx library.
 func End() {
 	mu.EndWindow(Ctx) // close root window
+
+	// focus also moves by itself when a screen or modal changes, so the
+	// navigate sound needs an arrow press. mu.End clears KeyPressed.
+	arrowKeyPressed := Ctx.KeyPressed&(mu.KeyUp|mu.KeyDown|mu.KeyLeft|mu.KeyRight) != 0
 	mu.End(Ctx)
 	render()
 
-	if Ctx.KbActive != 0 && Ctx.KbFocus != 0 && Ctx.KbFocus != lastKbFocus {
+	if arrowKeyPressed && Ctx.KbFocus != 0 && Ctx.KbFocus != lastKbFocus {
 		sound.PlaySound(sound.WoodClick)
 	}
 	lastKbFocus = Ctx.KbFocus

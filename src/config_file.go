@@ -26,12 +26,14 @@ type ConfigData struct {
 	loading bool
 
 	Fullscreen bool
+	Username   string
 }
 
 // settings lists every setting once: key, field, default.
 // To add one: declare the field above and add one line here.
 func (c *ConfigData) settings() {
 	c.flag("fullscreen", &c.Fullscreen, false)
+	c.str("username", &c.Username, "MagicBetaClient")
 }
 
 func (c *ConfigData) str(key string, field *string, def string) {

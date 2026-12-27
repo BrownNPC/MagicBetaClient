@@ -9,8 +9,8 @@ import (
 
 	_ "mbc/dbg"
 	"solod.dev/so/c"
-	"solod.dev/so/net"
 	"solod.dev/so/mem"
+	"solod.dev/so/net"
 )
 
 //so:embed sdl/app.h
@@ -23,7 +23,9 @@ type AppState struct {
 
 	Screen int
 
-	conn       net.TCPConn
+	conn            net.TCPConn
+	ConnectionError error
+	Game            Game
 
 	serverlist ServerListData
 	editor     ServerEditor
@@ -67,6 +69,8 @@ func AppIterate(appState any) sdl.AppResult {
 		state.OptionsMenu()
 	case SCREEN_SERVERLIST:
 		state.ServerListMenu()
+	case SCREEN_INGAME:
+		state.Game.UpdateAndRender()
 	}
 	c.Raw("TracyCZoneEnd(ctx);")
 

@@ -1,4 +1,4 @@
-package net
+package mc
 
 // copied the implementation here to set maxConsecutiveReads to 0.
 import (
@@ -101,23 +101,21 @@ func (b *BufferedReader) fill() {
 	}
 
 	if b.w >= len(b.buf) {
-		panic("bufio: tried to fill full buffer")
+		panic("mc: tried to fill full buffer")
 	}
 
-	// Read new data: try a limited number of times.
-	for i := maxConsecutiveEmptyReads; i > 0; i-- {
-		n, err := b.rd.Read(b.buf[b.w:])
-		if n < 0 {
-			panic(errNegativeRead)
-		}
-		b.w += n
-		if err != nil {
-			b.err = err
-			return
-		}
-		if n > 0 {
-			return
-		}
+	// Read new data: try once.
+	n, err := b.rd.Read(b.buf[b.w:])
+	if n < 0 {
+		panic(errNegativeRead)
+	}
+	b.w += n
+	if err != nil {
+		b.err = err
+		return
+	}
+	if n > 0 {
+		return
 	}
 }
 
