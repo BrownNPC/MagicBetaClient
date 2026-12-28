@@ -54,9 +54,16 @@ func (state *AppState) ServerListMenu() {
 
 			// left side: every server, in a scrolling list
 			gui.BeginScrollList("servers", mu.NewRect(box.X+145+12, box.Y+16, 140, 30*4))
+			// show only one empty server to
+			// not clog up list
+			lastOneWasEmpty := false
 			for idx := range MAX_SERVERS_IN_LIST {
 				title, detail := list.ServerName[idx], list.ServerIP[idx]
+				if lastOneWasEmpty {
+					break
+				}
 				if title == "" {
+					lastOneWasEmpty = true
 					title, detail = detail, ""
 				}
 				if gui.ScrollListEntry(c.Int(idx), title, detail, idx == ed.selected) {
