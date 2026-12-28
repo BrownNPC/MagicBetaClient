@@ -84,12 +84,12 @@ func (g *Game) UpdateAndRender() {
 				width := c.Int(gui.UI.W)
 				mu.LayoutRow(gui.Ctx, 1, &width, 20)
 				gui.Text("Connecting", gfx.White, mu.OptAligncenter)
-				bar := mu.Rect{W: 100, H: 2}.Anchor(
+				Progressbar := mu.Rect{W: 100, H: 2}.Anchor(
 					mu.GetCurrentContainer(gui.Ctx).Rect, 50, 100,
 				)
-				mu.DrawRect(gui.Ctx, bar, mu.NewColorGfx(gfx.White))
-				bar.W = c.Int(g.ConnectionState*100) / ConnectionStateConnected
-				mu.DrawRect(gui.Ctx, bar, mu.NewColorGfx(gfx.Green))
+				mu.DrawRect(gui.Ctx, Progressbar, mu.NewColorGfx(gfx.White))
+				Progressbar.W = c.Int(g.ConnectionState*100) / ConnectionStateConnected
+				mu.DrawRect(gui.Ctx, Progressbar, mu.NewColorGfx(gfx.Green))
 				gui.EndCenteredContainer()
 			} else {
 				// show error message, or the server's reason for a kick

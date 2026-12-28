@@ -38,7 +38,7 @@ func (state *AppState) MainMenu() {
 			if gui.BeginModal("Quit check") {
 				var width c.Int = 180
 				mu.LayoutRow(gui.Ctx, 1, &width, 20)
-				gui.Text("Quit Game?", gfx.Color{64, 64, 96, 255}, mu.OptNoframe)
+				gui.Text("Quit Game?", gfx.Heading, mu.OptNoframe)
 				if gui.Button("No", 0) {
 					gui.Ctx.Popup.Open = 0
 				}

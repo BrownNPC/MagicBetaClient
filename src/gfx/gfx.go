@@ -51,6 +51,9 @@ const Tau = 2 * 3.14159265358979323846264338327950288419716939937510582097494459
 
 // Java edition chat colors
 var (
+	// heading color used on modals.
+	Heading = Color{64, 64, 96, 255}
+
 	Black       = Color{0, 0, 0, 255}       // §0
 	DarkBlue    = Color{0, 0, 170, 255}     // §1
 	DarkGreen   = Color{0, 170, 0, 255}     // §2
@@ -69,6 +72,15 @@ var (
 	Yellow      = Color{255, 255, 0, 255}   //
 	White       = Color{255, 255, 255, 255} // §f
 )
+
+func (c Color) Darken() Color {
+	return Color{
+		c.R / 4,
+		c.G / 4,
+		c.B / 4,
+		c.A,
+	}
+}
 
 type Vector2D struct {
 	X, Y float32

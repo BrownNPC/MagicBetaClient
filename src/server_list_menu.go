@@ -118,8 +118,8 @@ func (state *AppState) ServerListMenu() {
 			if gui.BeginModal("Connection Error") {
 				width := c.Int(180)
 				mu.LayoutRow(gui.Ctx, 1, &width, 20)
-				mu.Label(gui.Ctx, "Connection failed.")
-				mu.Label(gui.Ctx, state.ConnectionError.Error())
+				gui.Text("Connection failed", gfx.Heading, mu.OptAligncenter|mu.OptNoframe)
+				gui.Text(state.ConnectionError.Error(), gfx.White, mu.OptAligncenter)
 				if gui.Button("OK", 0) {
 					gui.Ctx.Popup.Open = 0
 				}

@@ -343,10 +343,10 @@ func Text(text string, col gfx.Color, opt int) {
 	if len(text) == 0 {
 		return
 	}
-	mu.DrawText(Ctx, fnt, text, c.Int(len(text)), pos.Add(-1), mu.NewColorGfx(col))
 	if opt&mu.OptNoframe == 0 {
 		mu.DrawText(Ctx, fnt, text, c.Int(len(text)), pos.Add(0), mu.NewColorGfx(col.Darken()))
 	}
+	mu.DrawText(Ctx, fnt, text, c.Int(len(text)), pos.Add(-1), mu.NewColorGfx(col))
 }
 
 // BeginCenteredContainer puts the following controls in the middle of the screen.

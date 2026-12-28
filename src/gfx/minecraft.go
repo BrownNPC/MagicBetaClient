@@ -122,13 +122,6 @@ func formatColor(index uint8, a uint8) Color {
 	}
 	return Color{r, g, b, a}
 }
-func (color Color) Darken() Color {
-	color.R /= 4
-	color.G /= 4
-	color.B /= 4
-
-	return color
-}
 
 // rotation is in turns, clockwise. Device.DrawTexture must rotate about dst's
 // top-left corner.
