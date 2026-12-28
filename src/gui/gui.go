@@ -85,7 +85,7 @@ func init() {
 	Ctx.TextWidth = text_width
 	Ctx.TextHeight = text_height
 	Ctx.Style.Font = gfx.DefaultFont
-	Ctx.Style.Colors[mu.ColorFocusring]= mu.NewColor(128, 128, 255, 255)
+	Ctx.Style.Colors[mu.ColorFocusring] = mu.NewColor(128, 128, 255, 255)
 }
 func Iterate() {
 	calculateGuiScale(gfx.Screen)
@@ -297,4 +297,46 @@ func text_height(font any) c.Int {
 // place puts the next control at x, y inside box.
 func PlaceNext(box mu.Rect, x, y, w, h c.Int) {
 	mu.LayoutSetNext(Ctx, mu.NewRect(box.X+x, box.Y+y, w, h), 0)
+}
+
+func AnchorText(text string, container gfx.Rectangle, anchorX, anchorY int32) gfx.Rectangle {
+	return gfx.GetTextSize(*Ctx.Style.Font.(*gfx.MinecraftFont), []rune(text)).
+		Anchor(container, anchorX, anchorY)
+
+}
+func LayoutSetNext(r gfx.Rectangle) {
+	mu.LayoutSetNext(Ctx, mu.NewRectGfx(r), 0)
+}
+
+// Text with shadow
+// Text draws text with a shadow inside the next layout slot, supporting
+// microui alignment flags (0 for left, mu.OPT_ALIGNCENTER, mu.OPT_ALIGNRIGHT).
+func Text(text string, col gfx.Color, opt ...int) {
+	align := 0
+	if len(opt) > 0 {
+		align = opt[0]
+	}
+
+	r := mu.LayoutNext(Ctx)
+	pos := r.Position()
+
+	fnt := Ctx.Style.Font.(*gfx.MinecraftFont)
+
+	textW := c.Int(gfx.GetTextWidth(*fnt, []rune(text)))
+	textH := c.Int(gfx.GetTextHeight(*fnt))
+	// Horizontal alignment (matches mu_draw_control_text behavior)
+	if align&mu.OptAligncenter != 0 {
+		pos.X += ((r.W) - textW) / 2
+	} else if align&mu.OptAlignright != 0 {
+		pos.X += (r.W) - textW - (Ctx.Style.Padding)
+	} else {
+		// Default left alignment with standard control padding
+		pos.X += (Ctx.Style.Padding)
+	}
+
+	// Vertical centering within the layout rect height
+	if (r.H) > textH {
+		pos.Y += ((r.H) - textH) / 2
+	}
+	drawShadowText(text, pos, col)
 }

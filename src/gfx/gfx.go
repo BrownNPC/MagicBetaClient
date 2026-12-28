@@ -91,6 +91,11 @@ func (r Rectangle) Anchor(parent Rectangle, anchorX, anchorY int32) Rectangle {
 	r.Y = parent.Y + ((parent.H-r.H)*anchorY)/100
 	return r
 }
+func (r Rectangle) Move(x, y int32) Rectangle {
+	r.X += x
+	r.Y += y
+	return r
+}
 
 type Texture struct {
 	Width, Height int32
@@ -227,7 +232,7 @@ func LoadTexture(storage *sdl.Storage, path string) Texture {
 	}
 	// upload it to the gpu
 	t := Device.NewTexture(surface)
-	sdl.Log("gfx: LoadedTexture: W=%d,H=%d,ID=%d", t.Width, t.Height, t.ID)
+	sdl.Log("gfx: LoadedTexture: W=%d,H=%d,ID=%d", t.Width, t.Height, c.Int(t.ID))
 	return t
 }
 
