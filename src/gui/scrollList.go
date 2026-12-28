@@ -43,7 +43,8 @@ func BeginScrollList(name string, rect mu.Rect) {
 	mu.BeginPanelEx(Ctx, name, mu.OptNoframe)
 	Ctx.DrawFrame = prevDrawFrame
 
-	// scrollListSpacer()
+	scrollListSpacer()
+	scrollListSpacer()
 }
 
 // ScrollListEntry adds a two line entry and reports whether it was picked,
