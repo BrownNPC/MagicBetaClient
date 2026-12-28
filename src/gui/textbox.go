@@ -20,7 +20,7 @@ const cursorBlinkMs = 300
 // Label draws a gray heading, as found above Minecraft's text fields.
 func Label(text string) {
 	r := mu.LayoutNext(Ctx)
-	drawShadowText(text, mu.Vec2{X: r.X, Y: r.Y + (r.H-8)/2}, textBoxBorder)
+	drawShadowText(text, mu.Vec2{X: r.X, Y: r.Y + (r.H-8)/2}, textBoxText)
 }
 
 // TextBox draws a Minecraft text field editing the null terminated string in
@@ -36,6 +36,7 @@ func TextBox(buf []byte, cursor *c.Int) c.Int {
 
 	inner := mu.NewRect(r.X+1, r.Y+1, r.W-2, r.H-2)
 	mu.DrawRect(Ctx, r, mu.NewColorGfx(textBoxBorder))
+	mu.DrawRect(Ctx, r.Add(1, 1,0,0), mu.NewColorGfx(textBoxBorder))
 	mu.DrawRect(Ctx, inner, mu.NewColor(0, 0, 0, 255))
 
 	text := c.String(str)

@@ -1,6 +1,7 @@
 package SDL
 
 import (
+	"mbc/gfx"
 	"mbc/gui"
 	mu "mbc/gui/microui"
 
@@ -37,7 +38,7 @@ func (state *AppState) MainMenu() {
 			if gui.BeginModal("Quit check") {
 				var width c.Int = 180
 				mu.LayoutRow(gui.Ctx, 1, &width, 20)
-				mu.Label(gui.Ctx, "Quit Game?")
+				gui.Text("Quit Game?", gfx.Color{64, 64, 96, 255}, mu.OptNoframe)
 				if gui.Button("No", 0) {
 					gui.Ctx.Popup.Open = 0
 				}

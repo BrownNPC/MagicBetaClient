@@ -43,8 +43,7 @@ func BeginScrollList(name string, rect mu.Rect) {
 	mu.BeginPanelEx(Ctx, name, mu.OptNoframe)
 	Ctx.DrawFrame = prevDrawFrame
 
-	mu.DrawRect(Ctx, rect, mu.NewColor(0, 0, 0, 255/10))
-	scrollListSpacer()
+	// scrollListSpacer()
 }
 
 // ScrollListEntry adds a two line entry and reports whether it was picked,
@@ -71,6 +70,7 @@ func ScrollListEntry(idx c.Int, title, detail string, selected bool) bool {
 
 	box := mu.NewRect(r.X+2, r.Y+1, r.W-4, r.H-2)
 	if selected {
+		mu.DrawRect(Ctx, box.Add(0, 0, 1, 1), mu.NewColorGfx(textBoxBorder))
 		mu.DrawRect(Ctx, box, mu.NewColor(0, 0, 0, 255))
 		mu.DrawBox(Ctx, box, mu.NewColor(128, 128, 128, 255))
 	}
@@ -90,7 +90,7 @@ func ScrollListEntry(idx c.Int, title, detail string, selected bool) bool {
 		titleY = box.Y + 7 // a single line sits in the middle
 	}
 	drawShadowText(title, mu.Vec2{X: box.X + 3, Y: titleY}, titleColor)
-	drawShadowText(detail, mu.Vec2{X: box.X + 3, Y: box.Y + 12}, gfx.Color{R: 128, G: 128, B: 128, A: 255})
+	drawShadowText(detail, mu.Vec2{X: box.X + 3, Y: box.Y + 12}, gfx.Color{R: 150, G: 150, B: 150, A: 255})
 	mu.PopClipRect(Ctx)
 
 	mu.DrawFocusRing(Ctx, id, box)
@@ -103,7 +103,7 @@ func ScrollListEntry(idx c.Int, title, detail string, selected bool) bool {
 
 // EndScrollList closes the list opened by BeginScrollList.
 func EndScrollList() {
-	scrollListSpacer()
+	// scrollListSpacer()
 	mu.EndPanel(Ctx)
 	*Ctx.Style = scrollListPrevStyle
 }
@@ -118,11 +118,12 @@ func scrollListSpacer() {
 func drawScrollbar(ctx *mu.Context, rect mu.Rect, colorid c.Int) {
 	switch colorid {
 	case mu.ColorScrollbase:
-		mu.DrawRect(ctx, rect, mu.NewColor(0, 0, 0, 255))
+		// mu.DrawRect(ctx, rect, mu.NewColor(95, 95, 99, 255))
+		mu.DrawRect(ctx, rect, mu.NewColor(32, 32, 32, 255))
 	case mu.ColorScrollthumb:
 		// light face with a darker bottom and right edge
-		mu.DrawRect(ctx, rect, mu.NewColor(128, 128, 128, 255))
-		mu.DrawRect(ctx, mu.NewRect(rect.X, rect.Y, rect.W-1, rect.H-1), mu.NewColor(192, 192, 192, 255))
+		// mu.DrawRect(ctx, rect, mu.NewColor(32, 32, 32, 255))
+		mu.DrawRect(ctx, mu.NewRect(rect.X, rect.Y, rect.W-1, rect.H-1), mu.NewColor(95, 95, 99, 255))
 	}
 }
 

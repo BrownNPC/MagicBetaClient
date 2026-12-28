@@ -311,11 +311,9 @@ func LayoutSetNext(r gfx.Rectangle) {
 // Text with shadow
 // Text draws text with a shadow inside the next layout slot, supporting
 // microui alignment flags (0 for left, mu.OPT_ALIGNCENTER, mu.OPT_ALIGNRIGHT).
-func Text(text string, col gfx.Color, opt ...int) {
-	align := 0
-	if len(opt) > 0 {
-		align = opt[0]
-	}
+// optNoFrame renders without shadow
+func Text(text string, col gfx.Color, opt int) {
+	align := opt
 
 	r := mu.LayoutNext(Ctx)
 	pos := r.Position()
@@ -338,8 +336,15 @@ func Text(text string, col gfx.Color, opt ...int) {
 	if (r.H) > textH {
 		pos.Y += ((r.H) - textH) / 2
 	}
-	drawShadowText(text, pos, col)
+	if len(text) == 0 {
+		return
+	}
+	mu.DrawText(Ctx, fnt, text, c.Int(len(text)), pos.Add(-1), mu.NewColorGfx(col))
+	if opt&mu.OptNoframe == 0 {
+		mu.DrawText(Ctx, fnt, text, c.Int(len(text)), pos.Add(0), mu.NewColorGfx(col.Darken()))
+	}
 }
+
 // BeginCenteredContainer puts the following controls in the middle of the screen.
 // It sizes itself to its content, so give rows a fixed width, not -1.
 func BeginCenteredContainer(name string) {

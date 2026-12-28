@@ -63,6 +63,7 @@ var (
 	Blue        = Color{85, 85, 255, 255}   // §9
 	Green       = Color{85, 255, 85, 255}   // §a
 	Aqua        = Color{85, 255, 255, 255}  // §b
+	BrightRed   = Color{170, 0, 0, 255}     // §c
 	Red         = Color{255, 85, 85, 255}   // §c
 	LightPurple = Color{255, 85, 255, 255}  // §d
 	Yellow      = Color{255, 255, 0, 255}   //

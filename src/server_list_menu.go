@@ -1,6 +1,7 @@
 package SDL
 
 import (
+	"mbc/gfx"
 	"mbc/gui"
 	mu "mbc/gui/microui"
 	"mbc/sdl"
@@ -48,9 +49,17 @@ func (state *AppState) ServerListMenu() {
 			list := &state.serverlist
 			ed := &state.editor
 			box := mu.Rect{W: 300, H: 192}.Anchor2(gui.UI, 50, 50)
+			paddedBox := box.Expand(c.Int(gui.UI.W), 0).Add(-32, 0, 0, -32)
+			mu.DrawRect(gui.Ctx, paddedBox, mu.NewColor(0, 0, 0, 128))
+			for i := range c.Int(8) {
+				dst := mu.NewRect(paddedBox.X, paddedBox.Y+8-i, paddedBox.W, 1)
+				mu.DrawRect(gui.Ctx, dst, mu.NewColor(0, 0, 0, 20*i))
+			}
+			mu.DrawRect(gui.Ctx, mu.NewRect(paddedBox.X, paddedBox.Y+paddedBox.H-1, paddedBox.W, 1), mu.NewColor(0, 0, 0, 128))
+			mu.DrawRect(gui.Ctx, mu.NewRect(paddedBox.X, paddedBox.Y+paddedBox.H, paddedBox.W, 1), mu.NewColor(0, 0, 0, 128))
 
-			gui.PlaceNext(box, 0, 0, 300, 12)
-			mu.DrawControlText(gui.Ctx, "Select Server", mu.LayoutNext(gui.Ctx), mu.ColorText, mu.OptAligncenter)
+			gui.PlaceNext(box, 0, -24, 300, 12)
+			gui.Text("Select Server", gfx.White, mu.OptAligncenter|mu.OptNoframe)
 
 			// left side: every server, in a scrolling list
 			gui.BeginScrollList("servers", mu.NewRect(box.X+145+12, box.Y+16, 140, 30*4))

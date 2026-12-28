@@ -15,6 +15,20 @@ func (col Rect) Scale(Scale c.Int) Rect {
 		W: col.W * c.Int(Scale), H: col.H * c.Int(Scale),
 	}
 }
+func (r Rect) Add(x, y, w, h c.Int) Rect {
+	r.X += x
+	r.Y += y
+	r.W += w
+	r.H += h
+	return r
+}
+func (r Rect) Expand(w, h c.Int) Rect {
+	r.X -= w
+	r.Y -= h
+	r.W += w*2
+	r.H += h*2
+	return r
+}
 
 // Anchor takes in a parent gfx.Rectangle and two percentages
 // and returns the anchored rectangle.
