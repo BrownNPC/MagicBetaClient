@@ -340,3 +340,14 @@ func Text(text string, col gfx.Color, opt ...int) {
 	}
 	drawShadowText(text, pos, col)
 }
+// BeginCenteredContainer puts the following controls in the middle of the screen.
+// It sizes itself to its content, so give rows a fixed width, not -1.
+func BeginCenteredContainer(name string) {
+	size := mu.GetContainer(Ctx, name).ContentSize
+	pad := Ctx.Style.Padding * 2
+	r := mu.Rect{W: size.X + pad, H: size.Y + pad}.Anchor2(UI, 50, 50)
+	mu.LayoutSetNext(Ctx, r, 0)
+	mu.BeginPanelEx(Ctx, name, mu.OptNoframe|mu.OptNoscroll)
+}
+
+func EndCenteredContainer() { mu.EndPanel(Ctx) }

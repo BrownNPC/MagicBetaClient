@@ -1,6 +1,8 @@
 package gui
 
-import mu "mbc/gui/microui"
+import (
+	mu "mbc/gui/microui"
+)
 
 func ShowModal(name string) { mu.OpenPopup(Ctx, name) }
 
@@ -13,3 +15,4 @@ func BeginModal(name string) bool {
 }
 
 func EndModal() { mu.EndPopup(Ctx) }
+

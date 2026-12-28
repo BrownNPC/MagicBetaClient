@@ -80,26 +80,29 @@ func (g *Game) UpdateAndRender() {
 		if gui.BeginDirtWindow() != 0 {
 			// draw handshake progress if no error
 			if state.ConnectionError == nil {
-				mu.DrawControlText(gui.Ctx, "Connecting", mu.NewRectGfx(gui.UI), mu.ColorText, mu.OptAligncenter)
-				bar := mu.Rect{W: 100, H: 2}.
-					Anchor2(gui.UI, 50, 52)
+				gui.BeginCenteredContainer("Message")
+				width := c.Int(gui.UI.W)
+				mu.LayoutRow(gui.Ctx, 1, &width, 20)
+				gui.Text("Connecting", gfx.White, mu.OptAligncenter)
+				bar := mu.Rect{W: 100, H: 2}.Anchor(
+					mu.GetCurrentContainer(gui.Ctx).Rect, 50, 100,
+				)
 				mu.DrawRect(gui.Ctx, bar, mu.NewColorGfx(gfx.White))
 				bar.W = c.Int(g.ConnectionState*100) / ConnectionStateConnected
 				mu.DrawRect(gui.Ctx, bar, mu.NewColorGfx(gfx.Green))
+				gui.EndCenteredContainer()
 			} else {
 				// show error message, or the server's reason for a kick
 				message := state.ConnectionError.Error()
 				if state.ConnectionError == ErrKicked {
 					message = string(g.KickReason)
 				}
-
-				width := c.Int(-1)
+				gui.BeginCenteredContainer("Message")
+				width := c.Int(gui.UI.W)
 				mu.LayoutRow(gui.Ctx, 1, &width, 20)
-				gui.LayoutSetNext(gfx.Rectangle{Y: 200, W: -1, H: 20})
-
 				gui.Text("Disconnected", gfx.White, mu.OptAligncenter)
 				gui.Text(message, gfx.Gray, mu.OptAligncenter)
-
+				gui.EndCenteredContainer()
 			}
 			gui.EndWindow()
 		}
