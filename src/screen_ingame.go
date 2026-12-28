@@ -100,8 +100,8 @@ func (g *Game) UpdateAndRender() {
 				gui.BeginCenteredContainer("Message")
 				width := c.Int(gui.UI.W)
 				mu.LayoutRow(gui.Ctx, 1, &width, 20)
-				gui.Text("Disconnected", gfx.White, mu.OptAligncenter)
-				gui.Text(message, gfx.Gray, mu.OptAligncenter)
+				gui.Text("Disconnected", gfx.White, mu.OptAligncenter|mu.OptNoframe)
+				gui.Text(message, gfx.Gray, mu.OptAligncenter|mu.OptNoframe)
 				gui.EndCenteredContainer()
 			}
 			gui.EndWindow()

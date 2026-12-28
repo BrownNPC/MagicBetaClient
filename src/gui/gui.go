@@ -141,8 +141,12 @@ func HandleEvents(ev *sdl.Event) {
 	}
 }
 func Begin() c.Int {
-	modalOpen = Ctx.Popup != nil && Ctx.Popup.Open != 0
+	modal := Ctx.Popup // drawn last frame, mu.Begin clears it
+	modalOpen = modal != nil && modal.Open != 0
 	mu.Begin(Ctx)
+	if modalOpen {
+		blockBehindModal(modal)
+	}
 
 	var res c.Int
 	{ // draw transparent window covering whole screen
