@@ -151,6 +151,14 @@ func Init(windowTitle string) {
 //so:extern gfx_InitWindow
 func initWindow(title string)
 
+// CloseWindow will release the graphics api
+// and close the window
+func CloseWindow() {
+	gfx_DestroyWindow()
+}
+
+func gfx_DestroyWindow()
+
 // SetupViewport is called every time the window pixel size changes.
 func SetupViewport(w, h int32) { Device.SetupViewport(w, h) }
 

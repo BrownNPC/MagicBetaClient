@@ -1,7 +1,9 @@
 #include "SDL3/SDL_pixels.h"
 #include "SDL3/SDL_stdinc.h"
+#include "SDL3/SDL_video.h"
 #include "gfx/gfx.h"
 #include <SDL3/SDL.h>
+#include <X11/X.h>
 #if defined(SDL_PLATFORM_WINDOWS) || (SDL_PLATFORM_LINUX)
 #include "common.c"
 
@@ -34,8 +36,8 @@ void UpdateTexture(gfx_Texture t, gfx_Rectangle rec, so_Slice pixels) {
                   RL_PIXELFORMAT_UNCOMPRESSED_R8G8B8A8, pixels.ptr);
 }
 /* State */
-void BeginDrawing() { rlLoadIdentity(); }
-void EndDrawing() {
+void BeginDrawing(void) { rlLoadIdentity(); }
+void EndDrawing(void) {
   rlDrawRenderBatchActive();
   SDL_GL_SwapWindow(gfx_Window);
 }
@@ -213,5 +215,12 @@ void gfx_InitWindow(const char *title) {
   gfx_Device.EndDrawing = EndDrawing;
   gfx_Device.SetScissor = SetScissor;
 };
+
+void gfx_DestroyWindow() {
+  rlglClose();
+  SDL_GLContext ctx = SDL_GL_GetCurrentContext();
+  SDL_GL_DestroyContext(ctx);
+  SDL_DestroyWindow(gfx_Window);
+}
 
 #endif

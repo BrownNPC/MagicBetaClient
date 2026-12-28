@@ -95,4 +95,5 @@ func AppEvent(appState any, e *sdl.Event) sdl.AppResult {
 }
 
 func AppQuit(appState any, result sdl.AppResult) {
+	gfx.CloseWindow()
 }
