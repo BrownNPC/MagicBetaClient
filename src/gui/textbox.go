@@ -10,8 +10,8 @@ import (
 
 // colors of the text field in Minecraft Beta
 var (
-	textBoxBorder = gfx.Color{R: 160, G: 160, B: 160, A: 255}
-	textBoxText   = gfx.Color{R: 224, G: 224, B: 224, A: 255}
+	textBoxBorder        = gfx.Color{R: 160, G: 160, B: 160, A: 255}
+	textBoxText          = gfx.Color{R: 224, G: 224, B: 224, A: 255}
 )
 
 // the cursor is shown for this long, then hidden for as long (6 game ticks)

@@ -20,7 +20,7 @@ const (
 	ControlStateFocus
 )
 
-func get_control_state(id c.UInt) ControlState {
+func GetControlState(id c.UInt) ControlState {
 	if Ctx.Focus == id || (Ctx.KbActive != 0 && Ctx.KbFocus == id) {
 		return ControlStateFocus
 	} else if Ctx.Hover == id {
@@ -55,7 +55,7 @@ func Button(Label string, opt c.Int) bool {
 		ButtonStateHovered
 	)
 	var btnState int32
-	switch get_control_state(id) {
+	switch GetControlState(id) {
 	case ControlStateBase:
 		btnState = ButtonStateBase
 	case ControlStateFocus, ControlStateHover:

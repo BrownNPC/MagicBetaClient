@@ -85,6 +85,7 @@ func init() {
 	Ctx.TextWidth = text_width
 	Ctx.TextHeight = text_height
 	Ctx.Style.Font = gfx.DefaultFont
+	Ctx.Style.Colors[mu.ColorFocusring]= mu.NewColor(128, 128, 255, 255)
 }
 func Iterate() {
 	calculateGuiScale(gfx.Screen)

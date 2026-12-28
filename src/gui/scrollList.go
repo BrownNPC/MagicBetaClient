@@ -80,7 +80,7 @@ func ScrollListEntry(idx c.Int, title, detail string, selected bool) bool {
 		title = "[EMPTY]"
 		titleColor = gfx.DarkGray
 	}
-	if get_control_state(id) != ControlStateBase {
+	if GetControlState(id) != ControlStateBase {
 		titleColor = gfx.Yellow
 	}
 

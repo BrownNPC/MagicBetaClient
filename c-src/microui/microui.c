@@ -981,8 +981,7 @@ int mu_kb_control(mu_Context *ctx, mu_Id id, mu_Rect rect, int opt) {
 void mu_draw_focus_ring(mu_Context *ctx, mu_Id id, mu_Rect rect) {
   mu_Color color = ctx->style->colors[MU_COLOR_FOCUSRING];
   if (!ctx->kb_active || ctx->kb_focus != id) { return; }
-  mu_draw_box(ctx, expand_rect(rect, 1), color);
-  mu_draw_box(ctx, expand_rect(rect, 2), color);
+  mu_draw_box(ctx, rect, color);
 }
 
 
