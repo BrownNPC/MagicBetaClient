@@ -5,12 +5,13 @@ import (
 	"mbc/gfx"
 	_ "mbc/gfx"
 	"mbc/gui"
+	"mbc/net/curl"
 	"mbc/sdl"
 
 	_ "mbc/dbg"
+
 	"solod.dev/so/c"
 	"solod.dev/so/mem"
-	"solod.dev/so/net"
 )
 
 //so:embed sdl/app.h
@@ -23,7 +24,7 @@ type AppState struct {
 
 	Screen int
 
-	conn            net.TCPConn
+	conn            curl.Conn
 	ConnectionError error
 	Game            Game
 

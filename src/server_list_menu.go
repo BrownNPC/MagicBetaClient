@@ -4,10 +4,10 @@ import (
 	"mbc/gfx"
 	"mbc/gui"
 	mu "mbc/gui/microui"
+	"mbc/net/curl"
 	"mbc/sdl"
 
 	"solod.dev/so/c"
-	"solod.dev/so/net"
 	"solod.dev/so/strings"
 )
 
@@ -139,14 +139,11 @@ func (state *AppState) establishSocket(ed *ServerEditor) error {
 		hostname += ":25565"
 	}
 
-	raddr, err := net.ResolveTCPAddr("tcp4", hostname)
+	conn, err := curl.Dial(hostname)
 	if err != nil {
 		return err
 	}
-	state.conn, err = net.DialTCP("tcp4", nil, &raddr)
-	if err != nil {
-		return err
-	}
+	state.conn = conn
 	sdl.Log("dialed: %s", hostname)
 	return nil
 }

@@ -4,6 +4,7 @@ import (
 	"mbc/gfx"
 	"mbc/gui"
 	mu "mbc/gui/microui"
+	"mbc/net/curl"
 	"mbc/net/mc"
 	"mbc/sdl"
 
@@ -11,12 +12,11 @@ import (
 	"solod.dev/so/c"
 	"solod.dev/so/errors"
 	"solod.dev/so/mem"
-	"solod.dev/so/net"
 	"solod.dev/so/time"
 )
 
 type Game struct {
-	conn *net.TCPConn
+	conn *curl.Conn
 
 	ConnectionState int
 
@@ -38,7 +38,7 @@ type Game struct {
 	KickReason mc.String16
 }
 
-func (g *Game) init(conn *net.TCPConn) {
+func (g *Game) init(conn *curl.Conn) {
 	g.conn = conn
 	g.Serverbound = bufio.NewWriter(mem.System, conn)
 	g.Clientbound = mc.NewBufferedReader(mem.System, conn)
@@ -50,11 +50,8 @@ func (g *Game) init(conn *net.TCPConn) {
 func (g *Game) exit() {
 	g.Serverbound.Free()
 	g.Clientbound.Free()
-	var errMsg = "nil"
-	if err := g.conn.Close(); err != nil {
-		errMsg = err.Error()
-	}
-	sdl.Log("closing socket, err=%s", errMsg)
+	g.conn.Close()
+	sdl.Log("closing socket")
 }
 
 // DoHandshake goes through these in order.
@@ -198,7 +195,7 @@ func (g *Game) receive(want mc.PacketID) (bool, error) {
 
 // a read timing out only means the data is not here yet
 func ignoreTimeout(err error) error {
-	if err == net.ErrTimeout {
+	if err == curl.ErrTimeout {
 		return nil
 	}
 	return err
